@@ -107,6 +107,7 @@ label.f > *{font-weight:400;color:var(--ink);font-size:15px}
 .sess{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--sunk);border:0;border-left:4px solid var(--swim);border-radius:6px;padding:7px 8px;min-width:0}
 .sess.gym{border-left-color:var(--gym)} .sess.dryland{border-left-color:var(--dry)} .sess.mobility{border-left-color:var(--mob)}
 .sess:hover{outline:1px solid var(--royal)}
+.sess .k{align-self:flex-start}
 .sess .t{font-weight:600;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
 .sess .m{font-size:12px;color:var(--ink2);display:flex;gap:6px;flex-wrap:wrap}
 .dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
@@ -238,6 +239,25 @@ img{max-width:100%}
 .linkbtn{margin-top:4px;background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:6px;padding:2px 10px;font-size:12px;font-weight:600}
 #lMode{align-self:flex-start}
 #weekSeg{max-width:100%;overflow-x:auto}
+.histwrap{display:flex;flex-direction:column;gap:16px}
+.dayrec table{min-width:560px}
+.dayrec td:first-child{min-width:160px}
+.dayrec th:last-child,.dayrec td:last-child{white-space:nowrap}
+.dayrec{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-top:8px}
+.dayrec[open]{border-color:var(--royal)}
+.dayrec>summary{cursor:pointer;list-style:none;padding:10px 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dayrec>summary::-webkit-details-marker{display:none}
+.dayrec>summary::before{content:"\25B8";color:var(--ink2);font-size:12px;flex:none;transition:transform .15s}
+.dayrec[open]>summary::before{transform:rotate(90deg);display:inline-block}
+.dayrec>summary .dd{font-family:var(--f-display);font-weight:700;font-size:15px;letter-spacing:.02em}
+.dayrec>summary .th{color:var(--royal);font-weight:600;font-size:14px;flex:1;min-width:0}
+.dayrec>summary .cnt{font-size:12px;color:var(--ink2)}
+.dayrec>summary:hover{background:var(--sunk)}
+.dgrp{padding:0 12px 12px}
+.dgrp-h{font-weight:600;font-size:14px;margin-bottom:6px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.sub{font-size:12px;color:var(--ink2);font-weight:400}
+.up{color:var(--ok);font-weight:600} .down{color:var(--bad);font-weight:600}
+@media (prefers-reduced-motion:reduce){.dayrec>summary::before{transition:none}}
 .lnk{color:var(--royal);text-decoration:underline;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .lnk.yt{font-weight:600}
 .prog .lnk{-webkit-touch-callout:default}
@@ -284,6 +304,7 @@ img{max-width:100%}
       <label class="f">Email<input type="email" id="lEmail" required autocomplete="email"></label>
       <label class="f">Password (minimal 8 karakter)<input type="password" id="lPass" required minlength="8" autocomplete="current-password"></label>
       <div class="bar"><span class="grow" id="lMsg" style="font-size:14px;color:var(--bad)"></span><button class="btn pri" type="submit" id="lSubmit">Masuk</button></div>
+      <div style="font-size:14px;color:var(--ink2);border-top:1px solid var(--line);padding-top:12px">Baru pertama kali? <a href="panduan.html" style="color:var(--royal);font-weight:600">Buka panduan atlet &amp; orang tua</a></div>
     </form>
   </section>
 
@@ -294,6 +315,7 @@ img{max-width:100%}
       <p style="margin:0;color:var(--ink2)">Masukkan kode atlet yang kamu terima dari coach. Program latihan dan form laporan langsung muncul setelah kode cocok.</p>
       <label class="f">Kode atlet<input type="text" id="jCode" class="code-in" maxlength="12" autocomplete="off" placeholder="DR-XXXXXX" required></label>
       <div class="bar"><span class="grow" id="jMsg" style="font-size:14px;color:var(--bad)"></span><button class="btn pri" type="submit" id="jSend">Hubungkan</button></div>
+      <div style="font-size:14px;color:var(--ink2);border-top:1px solid var(--line);padding-top:12px">Belum punya kode, atau bingung caranya? <a href="panduan.html" style="color:var(--royal);font-weight:600">Buka panduan</a></div>
     </form>
   </section>
 
@@ -366,6 +388,7 @@ img{max-width:100%}
   <section class="view" id="v-pantau" hidden>
     <div class="bar">
       <select id="mAthlete" aria-label="Pilih atlet"></select>
+      <button class="btn sm" id="xlsBtn">Unduh Excel</button>
       <span class="grow"></span>
       <span style="font-size:13px;color:var(--ink2)">Beban = RPE × durasi (session-RPE, unit AU)</span>
     </div>
@@ -630,6 +653,16 @@ function renderProgram(){
   if(coach()&&athMode){
     const b=document.createElement("button");b.textContent="+1 minggu";b.title="Perpanjang program atlet ini";b.onclick=()=>extendAthlete(S.progAth,1);seg.appendChild(b);
     if(fr.weeks>1){const x=document.createElement("button");x.textContent="Hapus minggu";x.title=`Hapus Minggu ${S.week+1} dari program ${athName(filt0)}`;x.onclick=()=>deleteWeek(S.progAth,S.week);seg.appendChild(x)}}
+  // draf yang belum disimpan
+  let dn=$("#draftNote");if(!dn){dn=document.createElement("div");dn.id="draftNote";document.querySelector("#v-program .weekhead").before(dn)}
+  const drafts=coach()?pendingDrafts():[];
+  dn.innerHTML=drafts.length?`<div class="notice"><b>${drafts.length} draf program belum disimpan.</b> ${drafts.map((d,i)=>
+      `<button type="button" class="btn sm" data-dk="${esc(d.key)}">${esc(d.body.title||KINDS[d.body.kind]||"Tanpa judul")}${d.body.date?" · "+fmtShort(d.body.date):""}</button>`).join(" ")}
+      <button type="button" class="btn sm danger" id="dnClear">Buang semua</button></div>`:"";
+  dn.querySelectorAll("[data-dk]").forEach(b=>b.onclick=()=>{const k=b.dataset.dk;
+    const ses=S.sessions.find(x=>x.id===k);
+    if(ses)openEditor(ses);else{const d=getDraft(k);openEditor(null,(d&&d.body.date)||today())}});
+  const dc=$("#dnClear");if(dc)dc.onclick=()=>{drafts.forEach(d=>{try{localStorage.removeItem("drc:draft:"+d.key)}catch(e){}});toast("Draf dibuang");renderProgram()};
   let pn=$("#periodNote");if(!pn){pn=document.createElement("div");pn.id="periodNote";document.querySelector("#v-program .weekhead").before(pn)}
   const noPer=coach()&&S.progAth&&!athMode&&athById(S.progAth);
   pn.innerHTML=noPer?`<div class="notice">Periode program <b>${esc(athName(S.progAth))}</b> belum diatur, jadi minggu masih mengikuti kalender blok. Isi tanggal mulai dan durasinya supaya Minggu 1 dimulai dari tanggal mulai atlet dan tombol <b>+1 minggu</b> muncul. <button class="btn sm pri" type="button" id="setPerBtn">Atur periode</button></div>`:"";
@@ -702,6 +735,49 @@ function openSession(id){const s=S.sessions.find(x=>x.id===id);if(!s)return;
       const {error}=await sb.from("sessions").delete().eq("id",s.id);if(error)return toast(errMsg(error));dlgClose();toast("Sesi dihapus");reload()}}
 }
 
+// ---------- Autosave draf program ----------
+// Draf disimpan di browser ini saja, bukan di database, supaya program setengah jadi
+// tidak ikut terbaca atlet. Dibersihkan begitu program tersimpan.
+const DKEY=k=>"drc:draft:"+k;
+let draftTimer=null, draftKey=null, draftDirty=false;
+function readEditor(){
+  if(!$("#eKind"))return null;
+  return{kind:$("#eKind").value,date:$("#eDate").value,slot:$("#eSlot").value,focus:$("#eFocus").value,
+    duration:$("#eDur").value,volume:$("#eVol")?$("#eVol").value:"",title:$("#eTitle").value,content:$("#eContent").value,
+    metrics:[...document.querySelectorAll("#eMets .mrow")].map(r=>({label:r.querySelector(".mL").value,target:r.querySelector(".mT").value})),
+    athleteIds:[...document.querySelectorAll(".eAth:checked")].map(x=>x.value),
+    rep:[...document.querySelectorAll(".eRep:checked:not(:disabled)")].map(x=>x.value)}}
+function applyDraft(d){
+  if(!d)return;
+  const set=(sel,v)=>{const el=$(sel);if(el&&v!=null)el.value=v};
+  set("#eKind",d.kind);set("#eDate",d.date);set("#eSlot",d.slot);set("#eFocus",d.focus);
+  set("#eDur",d.duration);set("#eVol",d.volume);set("#eTitle",d.title);set("#eContent",d.content);
+  document.querySelectorAll(".eAth").forEach(c=>c.checked=(d.athleteIds||[]).includes(c.value));
+  document.querySelectorAll(".eRep:not(:disabled)").forEach(c=>c.checked=(d.rep||[]).includes(c.value));
+  const box=$("#eMets");if(box&&Array.isArray(d.metrics)){box.innerHTML="";d.metrics.forEach(m=>window.__metRow&&window.__metRow(m))}}
+function saveDraft(){
+  if(!draftKey)return;
+  const body=readEditor();if(!body)return;
+  const empty=!body.title.trim()&&!body.content.trim()&&!body.focus.trim()&&!body.metrics.some(m=>m.label.trim());
+  try{ if(empty){localStorage.removeItem(DKEY(draftKey));draftDirty=false}
+       else{localStorage.setItem(DKEY(draftKey),JSON.stringify({at:Date.now(),body}));draftDirty=true;
+            const st=$("#eDraft");if(st)st.textContent="Draf tersimpan otomatis "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}
+  }catch(e){}}
+function queueDraft(){clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,700)}
+function clearDraft(){if(!draftKey)return;try{localStorage.removeItem(DKEY(draftKey))}catch(e){}draftDirty=false}
+function getDraft(k){try{const v=localStorage.getItem(DKEY(k));return v?JSON.parse(v):null}catch(e){return null}}
+function endEditor(){clearTimeout(draftTimer);if(draftKey&&draftDirty)saveDraft();
+  const had=draftDirty;draftKey=null;draftDirty=false;
+  if(had)toast("Draf disimpan di perangkat ini. Buka lagi sesinya untuk melanjutkan.")}
+addEventListener("beforeunload",e=>{if(draftKey&&draftDirty){saveDraft();e.preventDefault();e.returnValue=""}});
+// daftar draf yang masih menggantung, ditampilkan di tab Program
+function pendingDrafts(){const out=[];
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+    if(!k||!k.startsWith("drc:draft:"))continue;
+    const d=JSON.parse(localStorage.getItem(k)||"null");if(!d||!d.body)continue;
+    out.push({key:k.slice(10),at:d.at,body:d.body})}}catch(e){}
+  return out.sort((a,b)=>b.at-a.at)}
+
 function openEditor(s,date){
   const isNew=!s;s=s||{kind:"swim",date,slot:"Sore",metrics:[],athleteIds:S.progAth&&period(athById(S.progAth))?[S.progAth]:[]};
   dlgOpen(`<h3>${isNew?"Sesi baru":"Edit sesi"}</h3>
@@ -722,6 +798,8 @@ function openEditor(s,date){
     <li><b>Set × repetisi:</b> <code>Back Squat 4×6</code>, <code>Lunge 3×8/kaki</code>, <code>Pull-up 4×max</code>, <code>Cat-cow 10×</code>.</li>
     <li><b>Durasi:</b> <code>Plank 3×45 dtk</code>, <code>Stretch 2×30 dtk/sisi</code>. Tulis <code>rest 90</code> atau <code>r:1:30</code> untuk mengganti istirahat bawaan.</li>
     <li><b>Sirkuit:</b> baris <code>3 ronde rest 1:00</code>, lalu gerakan di baris berikutnya, akhiri dengan baris kosong.</li></ul></details>
+  <div id="eRestore"></div>
+  <div class="bar"><span class="grow" id="eDraft" style="font-size:12px;color:var(--ink2)"></span></div>
   <div id="ePeriodWarn"></div>
   <div id="eEst"></div>
   <div class="bar"><span class="grow"></span><button type="button" class="btn sm" id="eUseEst">Pakai estimasi sebagai durasi</button></div>
@@ -736,7 +814,23 @@ function openEditor(s,date){
     mets.querySelectorAll(".mL").forEach(i=>i.placeholder=k==="swim"?"mis. 8×50 Free @1:00":k==="gym"?"mis. Back Squat 4×6":"mis. Plank 3×45 dtk");
     mets.querySelectorAll(".mT").forEach(i=>i.placeholder=k==="swim"?"target mis. 31.5–32.5":k==="gym"?"target mis. 40 kg":"target");
     $("#zoneList").innerHTML=(ZONES[k]||[]).map(z=>`<option value="${z}">`).join("")}
+  window.__metRow=metRow;
   (s.metrics||[]).forEach(metRow);if(!(s.metrics||[]).length&&(s.kind==="swim"||s.kind==="gym"))metRow();
+  // ---- autosave ----
+  draftKey=isNew?("new-"+(s.date||"")):s.id;draftDirty=false;clearTimeout(draftTimer);
+  const dlg=$("#dlgBody");
+  ["input","change"].forEach(ev=>dlg.addEventListener(ev,e=>{if(e.target.closest("#dlgBody"))queueDraft()}));
+  const dr=getDraft(draftKey);
+  if(dr&&dr.body){
+    const same=JSON.stringify(dr.body)===JSON.stringify(readEditor());
+    if(!same){
+      $("#eRestore").innerHTML=`<div class="notice"><b>Ada draf yang belum disimpan</b> dari ${new Date(dr.at).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}.
+        <button type="button" class="btn sm pri" id="drRestore">Pulihkan draf</button>
+        <button type="button" class="btn sm" id="drDrop">Buang draf</button></div>`;
+      $("#drRestore").onclick=()=>{applyDraft(dr.body);$("#eRestore").innerHTML="";syncPh();liveEst();chkPeriod();draftDirty=true;toast("Draf dipulihkan")};
+      $("#drDrop").onclick=()=>{clearDraft();$("#eRestore").innerHTML="";toast("Draf dibuang")};
+    }else clearDraft();
+  }
   const chkPeriod=()=>{
     const d=$("#eDate").value;const ids=[...document.querySelectorAll(".eAth:checked")].map(x=>x.value);
     const bad=d?outOfPeriod(d,ids):[];
@@ -748,7 +842,7 @@ function openEditor(s,date){
   $("#eContent").oninput=liveEst;$("#eDur").oninput=liveEst;liveEst();
   $("#eDate").onchange=chkPeriod;document.querySelectorAll(".eAth").forEach(c=>c.onchange=chkPeriod);chkPeriod();
   $("#eUseEst").onclick=()=>{const e=curEst();if(e.total){$("#eDur").value=Math.round(e.total/60);liveEst();toast("Durasi diisi "+Math.round(e.total/60)+" menit")}else toast("Belum ada baris yang bisa dihitung")};
-  $("#eAddMet").onclick=()=>metRow();$("#eCancel").onclick=dlgClose;
+  $("#eAddMet").onclick=()=>metRow();$("#eCancel").onclick=()=>{endEditor();dlgClose()};
   $("#eSave").onclick=async()=>{
     const kind=$("#eKind").value,d=$("#eDate").value;if(!d){toast("Isi tanggal");return}
     if(!chkPeriod()){toast("Tanggal di luar periode program atlet");return}
@@ -764,7 +858,7 @@ function openEditor(s,date){
       ({error}=await sb.from("sessions").insert(rows))}
     else({error}=await sb.from("sessions").update(toSes(body)).eq("id",s.id));
     if(error){$("#eSave").disabled=false;return toast(errMsg(error))}
-    dlgClose();toast("Program tersimpan");reload()
+    clearDraft();draftKey=null;dlgClose();toast("Program tersimpan");reload()
   };
 }
 
@@ -946,7 +1040,7 @@ function copyProgram(){
 }
 
 // ---------- Unduh program sebagai Word (coach) ----------
-function loadScript(src){return new Promise((res,rej)=>{if(window.docx)return res();
+function loadScript(src,glob){return new Promise((res,rej)=>{if(window[glob||"docx"])return res();
   const el=document.createElement("script");el.src=src;el.onload=res;el.onerror=()=>rej(new Error("gagal memuat"));document.head.appendChild(el)})}
 async function downloadWord(){
   const fr=frame();const filt=S.progAth;const a=filt?athById(filt):null;
@@ -1007,6 +1101,7 @@ async function downloadWord(){
 
 $("#copyProgBtn").onclick=copyProgram;
 $("#wordBtn").onclick=downloadWord;
+if($("#xlsBtn"))$("#xlsBtn").onclick=downloadExcel;
 $("#estBtn").onclick=()=>{
   const e=S.est;
   dlgOpen(`<h3>Atur estimasi durasi</h3>
@@ -1150,6 +1245,134 @@ function bars(weeks){const W=220,H=64,n=weeks.length,max=Math.max(1,...weeks.map
   return `<svg class="bars" viewBox="0 0 ${W} ${H+16}" width="100%" height="80" role="img" aria-label="Beban per minggu">${weeks.map((w,i)=>{const h=Math.max(w.load?3:1,(w.load/max)*H);const x=i*(bw+gap);
     return `<rect x="${x}" y="${H-h}" width="${bw}" height="${h}" rx="3" fill="${i===ci?"var(--cyan)":"var(--royal)"}" opacity="${i===ci?1:.55}"><title>Minggu ${w.w+1}: ${Math.round(w.load)} AU</title></rect><text x="${x+bw/2}" y="${H+12}" text-anchor="middle">${n>6?"":"M"}${w.w+1}${w.load&&n<=4?" · "+Math.round(w.load):""}</text>`}).join("")}</svg>`}
 
+// ---------- Unduh hasil latihan ke Excel ----------
+// Tersedia untuk coach dan untuk keluarga (hanya atletnya sendiri).
+// Lembarnya disiapkan agar langsung rapi saat dicetak.
+async function downloadExcel(){
+  const aid=S.mAth||(S.athletes.length===1?S.athletes[0].id:"");
+  const list=aid?[athById(aid)].filter(Boolean):S.athletes;
+  if(!list.length){toast("Pilih atlet dulu");return}
+  const btn=$("#xlsBtn");const old=btn.textContent;btn.disabled=true;btn.textContent="Menyiapkan…";
+  try{
+    await loadScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js","ExcelJS");
+    const wb=new ExcelJS.Workbook();
+    wb.creator="Devilrays Aquatics";wb.created=new Date();
+    const NAVY="FF0B1F4D",HEADBG="FFE8EEF7",LINE="FFD3DCEA";
+    const head=(ws,cols,title,sub)=>{
+      cols.forEach((c,i)=>{ws.getColumn(i+1).width=c.width});
+      const t=ws.addRow([title]);
+      t.getCell(1).font={name:"Calibri",size:15,bold:true,color:{argb:NAVY}};
+      const u=ws.addRow([sub]);
+      u.getCell(1).font={name:"Calibri",size:10,color:{argb:"FF4A5A7A"}};
+      ws.addRow([]);
+      const hr=ws.addRow(cols.map(c=>c.header));
+      hr.font={name:"Calibri",size:10,bold:true,color:{argb:NAVY}};
+      hr.alignment={vertical:"middle",wrapText:true};
+      hr.height=26;
+      hr.eachCell(c=>{c.fill={type:"pattern",pattern:"solid",fgColor:{argb:HEADBG}};
+        c.border={bottom:{style:"thin",color:{argb:LINE}}}});
+      ws.views=[{state:"frozen",ySplit:4}];
+      ws.autoFilter={from:{row:4,column:1},to:{row:4,column:cols.length}};
+      ws.pageSetup={fitToPage:true,fitToWidth:1,fitToHeight:0,
+        margins:{left:0.4,right:0.4,top:0.5,bottom:0.5,header:0.2,footer:0.2},
+        printTitlesRow:"4:4",orientation:cols.length>6?"landscape":"portrait"};
+      ws.headerFooter={oddFooter:"&L"+title+"&RHalaman &P dari &N"};
+      return ws};
+    // tanggal ditulis sebagai tanggal Excel asli (UTC tengah malam) agar bisa diurutkan & disaring
+    const xdate=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(Date.UTC(y,m-1,dd))};
+    const addRow=(ws,vals)=>{const r=ws.addRow(vals);r.font={name:"Calibri",size:10};
+      r.eachCell(c=>c.border={bottom:{style:"hair",color:{argb:LINE}}});return r};
+
+    const multi=list.length>1;
+    const AC=multi?[{header:"Atlet",width:18}]:[];
+    const pre=a=>multi?[a.name]:[];
+    const one=list[0];
+    const p1=multi?null:period(one);
+    const sub=(multi?`${list.length} atlet`:(p1?`Program ${fmtShort(p1.start)} – ${fmtShort(p1.end)} ${parse(p1.end).getFullYear()} · ${p1.weeks} minggu`:"Periode program belum diatur"))
+      +(!multi&&one.group?" · "+one.group:"")+(!multi&&one.events?" · "+one.events:"")
+      +" · diunduh "+new Date().toLocaleDateString("id-ID",{dateStyle:"long"});
+    const tag=multi?"":" — "+one.name;
+
+    const w1=head(wb.addWorksheet("Ringkasan"),[...AC,
+      {header:"Minggu",width:10},{header:"Tanggal",width:24},
+      {header:"Sesi terjadwal",width:15},{header:"Dilaporkan",width:13},
+      {header:"Kepatuhan",width:12},{header:"Beban (AU)",width:13},
+      {header:"RPE rata²",width:12},{header:"Tidur rata² (jam)",width:17}],
+      "Ringkasan latihan"+tag,sub);
+    const w2=head(wb.addWorksheet("Laporan"),[...AC,
+      {header:"Tanggal",width:13},{header:"Hari",width:7},
+      {header:"Jenis",width:11},{header:"Sesi",width:28},
+      {header:"Status",width:16},{header:"RPE",width:7},
+      {header:"Durasi (menit)",width:15},{header:"Beban (AU)",width:12},
+      {header:"Kondisi (1-5)",width:13},{header:"Tidur (jam)",width:12},
+      {header:"Diisi oleh",width:12},{header:"Catatan",width:46}],
+      "Laporan latihan harian"+tag,sub);
+    const w3=head(wb.addWorksheet("Catatan Waktu"),[...AC,
+      {header:"Tanggal",width:13},{header:"Tema latihan",width:22},
+      {header:"Set",width:26},{header:"Semua waktu",width:38},
+      {header:"Rep",width:7},{header:"Terbaik (dtk)",width:13},
+      {header:"Rata² (dtk)",width:12},{header:"Terlambat (dtk)",width:15}],
+      "Riwayat catatan waktu"+tag,sub);
+    const w4=head(wb.addWorksheet("Beban Gym"),[...AC,
+      {header:"Tanggal",width:13},{header:"Tema latihan",width:22},
+      {header:"Latihan",width:30},{header:"Beban",width:12},
+      {header:"Set×rep",width:12}],
+      "Riwayat beban gym"+tag,sub);
+    const C=multi?1:0;   // pergeseran kolom kalau ada kolom Atlet
+
+    for(const a of list){
+      const p=period(a);
+      const reps=S.reports.filter(r=>r.athleteId===a.id).sort((x,y)=>y.date.localeCompare(x.date));
+
+      const nW=p?p.weeks:4, base=p?p.start:monday(today());
+      for(let w=0;w<nW;w++){
+        const ws0=addDays(base,w*7),we0=addDays(ws0,6);
+        const rr=reps.filter(r=>r.date>=ws0&&r.date<=we0);
+        const plan=S.sessions.filter(x=>x.date>=ws0&&x.date<=we0&&assigned(x,a.id)&&x.date<=today()).length;
+        const done=rr.filter(r=>r.status!=="skip").length;
+        const sl=rr.filter(r=>r.sleep!=null).map(r=>+r.sleep);
+        const rp=rr.filter(r=>r.rpe!=null).map(r=>+r.rpe);
+        const row=addRow(w1,[...pre(a),w+1,`${fmtShort(ws0)} – ${fmtShort(we0)}`,plan,done,
+          plan?done/plan:null,Math.round(rr.reduce((t,r)=>t+load(r),0)),
+          rp.length?+(rp.reduce((x,y)=>x+y,0)/rp.length).toFixed(1):null,
+          sl.length?+(sl.reduce((x,y)=>x+y,0)/sl.length).toFixed(1):null]);
+        row.getCell(C+5).numFmt="0%";
+      }
+
+      const STA={full:"Selesai penuh",partial:"Selesai sebagian",skip:"Tidak latihan"};
+      reps.forEach(r=>{const sk=r.status==="skip";
+        const row=addRow(w2,[...pre(a),xdate(r.date),DAYN[dayIdx(r.date)],KINDS[r.kind]||r.kind,r.title||"",
+          STA[r.status]||r.status,sk?null:r.rpe,sk?null:(r.duration||null),sk?0:Math.round(load(r)),
+          r.feel,r.sleep,r.role||"",r.note||""]);
+        row.getCell(C+1).numFmt="dd mmm yyyy";
+        row.getCell(C+12).alignment={wrapText:true,vertical:"top"};
+        if(sk)row.getCell(C+5).font={name:"Calibri",size:10,color:{argb:"FFC53030"}};
+        if(r.sleep!=null&&+r.sleep<7)row.getCell(C+10).font={name:"Calibri",size:10,color:{argb:"FFB7791F"}};
+      });
+
+      reps.filter(r=>r.kind==="swim").forEach(r=>{const ses=S.sessions.find(x=>x.id===r.sessionId);
+        (r.results||[]).forEach(it=>{if(!(it.secs&&it.secs.length))return;
+          const row=addRow(w3,[...pre(a),xdate(r.date),ses?.focus||r.title||"",it.label,it.value||"",it.secs.length,
+            +Math.min(...it.secs).toFixed(2),+(it.secs.reduce((x,y)=>x+y,0)/it.secs.length).toFixed(2),
+            +Math.max(...it.secs).toFixed(2)]);
+          row.getCell(C+1).numFmt="dd mmm yyyy";[C+6,C+7,C+8].forEach(i=>row.getCell(i).numFmt="0.00")})});
+
+      reps.filter(r=>r.kind==="gym").forEach(r=>{const ses=S.sessions.find(x=>x.id===r.sessionId);
+        (r.results||[]).forEach(it=>{if(!it.value)return;
+          const row=addRow(w4,[...pre(a),xdate(r.date),ses?.focus||r.title||"",it.label,it.kg!=null?it.kg:it.value,it.reps||""]);
+          row.getCell(C+1).numFmt="dd mmm yyyy"})});
+    }
+
+    const buf=await wb.xlsx.writeBuffer();
+    const blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    const url=URL.createObjectURL(blob);const link=document.createElement("a");
+    link.href=url;link.download=`Hasil latihan ${list.length===1?list[0].name:"Devilrays"} ${today()}.xlsx`.replace(/[\\/:*?"<>|]/g,"-");
+    document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+    toast("File Excel diunduh");
+  }catch(e){toast("Gagal membuat file Excel: "+(e.message||"error"))}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+
 // ---------- Grafik RPE & jam tidur per sesi ----------
 // Dua grafik terpisah dengan sumbu waktu yang sama: RPE 0-10 dan jam tidur
 // punya skala berbeda, jadi tidak digabung dalam satu sumbu ganda.
@@ -1233,12 +1456,62 @@ function renderDetail(){
   const reps=S.reports.filter(r=>!aid||r.athleteId===aid).sort((a,b)=>b.date.localeCompare(a.date)||((b.updatedAt||0)-(a.updatedAt||0))).slice(0,aid?60:30);
   let hist="";
   if(aid){
-    const by={};S.reports.filter(r=>r.athleteId===aid&&r.kind==="swim").forEach(r=>(r.results||[]).forEach(x=>{if(x.secs&&x.secs.length)(by[x.label]??=[]).push({date:r.date,secs:x.secs})}));
-    const rows=Object.entries(by).map(([l,arr])=>{arr.sort((a,b)=>a.date.localeCompare(b.date));return arr.map(e=>{const best=Math.min(...e.secs),avg=e.secs.reduce((a,b)=>a+b,0)/e.secs.length;return`<tr><td>${esc(l)}</td><td class="num">${fmtShort(e.date)}</td><td class="num">${e.secs.length}</td><td class="num">${fmtTime(best)}</td><td class="num">${fmtTime(avg)}</td><td class="num">${fmtTime(Math.max(...e.secs))}</td></tr>`}).join("")}).join("");
-    const gby={};S.reports.filter(r=>r.athleteId===aid&&r.kind==="gym").forEach(r=>(r.results||[]).forEach(x=>{if(x.value)(gby[x.label]??=[]).push({date:r.date,v:x.value,reps:x.reps})}));
-    const grows=Object.entries(gby).map(([l,arr])=>arr.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<tr><td>${esc(l)}</td><td class="num">${fmtShort(e.date)}</td><td class="num">${esc(e.v)}</td><td>${esc(e.reps||"")}</td></tr>`).join("")).join("");
-    hist=`<div class="two"><div class="panel"><h3>Riwayat catatan waktu</h3>${rows?`<div class="tblwrap"><table><thead><tr><th>Set</th><th class="num">Tgl</th><th class="num">Rep</th><th class="num">Terbaik</th><th class="num">Rata²</th><th class="num">Terlambat</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty">Belum ada catatan waktu.</div>`}</div>
-      <div class="panel"><h3>Riwayat beban gym</h3>${grows?`<div class="tblwrap"><table><thead><tr><th>Latihan</th><th class="num">Tgl</th><th class="num">Beban</th><th>Set×rep</th></tr></thead><tbody>${grows}</tbody></table></div>`:`<div class="empty">Belum ada data beban.</div>`}</div></div>`}
+    // Riwayat dikelompokkan per tanggal latihan, terbaru di atas.
+    // Tiap baris tanggal menyebut tema latihan hari itu; isinya muncul saat diklik.
+    const groupBy=kind=>{
+      const days={};
+      S.reports.filter(r=>r.athleteId===aid&&r.kind===kind).forEach(r=>{
+        const items=(r.results||[]).filter(x=>kind==="swim"?(x.secs&&x.secs.length):!!x.value);
+        if(!items.length)return;
+        const ses=S.sessions.find(x=>x.id===r.sessionId);
+        const d=(days[r.date]??={date:r.date,sessions:[]});
+        d.sessions.push({title:r.title||ses?.title||KINDS[kind],focus:ses?.focus||"",items,rpe:r.rpe,duration:r.duration});
+      });
+      return Object.values(days).sort((a,b)=>b.date.localeCompare(a.date));   // terbaru dulu
+    };
+    // Catatan sebelumnya untuk set yang sama, supaya selisihnya terlihat
+    const prevOf=(kind,label,date,pick)=>{
+      let best=null;
+      S.reports.filter(r=>r.athleteId===aid&&r.kind===kind&&r.date<date).forEach(r=>(r.results||[]).forEach(x=>{
+        if(x.label!==label)return;const v=pick(x);if(v==null)return;
+        if(!best||r.date>best.date)best={date:r.date,v}}));
+      return best};
+    const longDate=d=>DAYN[dayIdx(d)]+", "+fmtShort(d)+" "+parse(d).getFullYear();
+
+    const swimDays=groupBy("swim");
+    const swimHtml=swimDays.map((d,i)=>{
+      const themes=[...new Set(d.sessions.map(x=>x.focus||x.title).filter(Boolean))].join(" · ");
+      const n=d.sessions.reduce((a,x)=>a+x.items.length,0);
+      const body=d.sessions.map(x=>`
+        <div class="dgrp"><div class="dgrp-h">${esc(x.title)}${x.focus?` <span class="pill mute">${esc(x.focus)}</span>`:""}${x.rpe!=null?` <span class="sub">RPE ${x.rpe}</span>`:""}</div>
+        <div class="tblwrap"><table><thead><tr><th>Set</th><th class="num">Rep</th><th class="num">Terbaik</th><th class="num">Rata²</th><th class="num">Terlambat</th><th class="num">vs sebelumnya</th></tr></thead><tbody>
+        ${x.items.map(it=>{const best=Math.min(...it.secs),avg=it.secs.reduce((a,b)=>a+b,0)/it.secs.length;
+          const pv=prevOf("swim",it.label,d.date,y=>y.secs&&y.secs.length?Math.min(...y.secs):null);
+          const diff=pv?best-pv.v:null;
+          return `<tr><td>${esc(it.label)}<div class="sub num">${esc(it.value||"")}</div></td><td class="num">${it.secs.length}</td><td class="num"><b>${fmtTime(best)}</b></td><td class="num">${fmtTime(avg)}</td><td class="num">${fmtTime(Math.max(...it.secs))}</td>
+            <td class="num">${diff==null?"<span class='sub'>—</span>":`<span class="${diff<0?"up":diff>0?"down":"sub"}">${diff<0?"▼ ":diff>0?"▲ ":""}${Math.abs(diff).toFixed(2)} dtk</span><div class="sub">dari ${fmtShort(pv.date)}</div>`}</td></tr>`}).join("")}
+        </tbody></table></div></div>`).join("");
+      return `<details class="dayrec"${i===0?" open":""}><summary><span class="dd">${esc(longDate(d.date))}</span><span class="th">${esc(themes||"Renang")}</span><span class="cnt">${n} set</span></summary>${body}</details>`}).join("");
+
+    const gymDays=groupBy("gym");
+    const gymHtml=gymDays.map((d,i)=>{
+      const themes=[...new Set(d.sessions.map(x=>x.focus||x.title).filter(Boolean))].join(" · ");
+      const n=d.sessions.reduce((a,x)=>a+x.items.length,0);
+      const body=d.sessions.map(x=>`
+        <div class="dgrp"><div class="dgrp-h">${esc(x.title)}${x.focus?` <span class="pill mute">${esc(x.focus)}</span>`:""}${x.rpe!=null?` <span class="sub">RPE ${x.rpe}</span>`:""}</div>
+        <div class="tblwrap"><table><thead><tr><th>Latihan</th><th class="num">Beban</th><th>Set×rep</th><th class="num">vs sebelumnya</th></tr></thead><tbody>
+        ${x.items.map(it=>{const pv=prevOf("gym",it.label,d.date,y=>y.kg??null);
+          const diff=(it.kg!=null&&pv)?it.kg-pv.v:null;
+          return `<tr><td>${esc(it.label)}</td><td class="num"><b>${esc(it.value)}</b></td><td>${esc(it.reps||"")}</td>
+            <td class="num">${diff==null?"<span class='sub'>—</span>":`<span class="${diff>0?"up":diff<0?"down":"sub"}">${diff>0?"▲ +":diff<0?"▼ ":""}${diff===0?"sama":Math.abs(diff)+" kg"}</span><div class="sub">dari ${fmtShort(pv.date)}</div>`}</td></tr>`}).join("")}
+        </tbody></table></div></div>`).join("");
+      return `<details class="dayrec"${i===0?" open":""}><summary><span class="dd">${esc(longDate(d.date))}</span><span class="th">${esc(themes||"Gym")}</span><span class="cnt">${n} latihan</span></summary>${body}</details>`}).join("");
+
+    hist=`<div class="histwrap">
+      <div class="panel"><h3>Riwayat catatan waktu</h3>
+        ${swimDays.length?`<div class="sub">${swimDays.length} hari latihan renang, terbaru di atas. Tekan tanggalnya untuk melihat rinciannya.</div>${swimHtml}`:`<div class="empty">Belum ada catatan waktu.</div>`}</div>
+      <div class="panel"><h3>Riwayat beban gym</h3>
+        ${gymDays.length?`<div class="sub">${gymDays.length} hari latihan gym, terbaru di atas. Tekan tanggalnya untuk melihat rinciannya.</div>${gymHtml}`:`<div class="empty">Belum ada data beban.</div>`}</div></div>`}
   const chartHtml=aid?rpeSleepCharts(aid):"";
   let missHtml="";
   if(coach()){const td=today();const missRows=[];
@@ -1376,7 +1649,8 @@ $("#addAthBtn").onclick=()=>{
 // ---------- dialog / anti-copy / render ----------
 function dlgOpen(html){$("#dlgBody").innerHTML=html;const d=$("#dlg");if(!d.open)d.showModal()}
 function dlgClose(){$("#dlg").close()}
-$("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")dlgClose()});
+$("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg"){endEditor();dlgClose()}});
+$("#dlg").addEventListener("close",()=>{if(draftKey)endEditor()});
 const inProg=n=>{const el=n&&(n.nodeType===1?n:n.parentElement);return !!el?.closest?.("#grid,.prog,.estbox,.sess,#dlg")};
 ["copy","cut"].forEach(t=>document.addEventListener(t,e=>{if(fam()&&inProg(getSelection()?.anchorNode)){e.preventDefault();toast("Program hanya untuk dibaca")}}));
 document.addEventListener("contextmenu",e=>{if(fam()&&inProg(e.target))e.preventDefault()});
@@ -1392,6 +1666,7 @@ function render(){
   document.querySelectorAll(".coach").forEach(el=>el.hidden=!coach());
   $("#addAthBtn").hidden=!(fam()&&S.athletes.length);
   const cp=$("#copyProgBtn");if(cp)cp.hidden=!coach()||S.athletes.length<2;
+  const xb=$("#xlsBtn");if(xb)xb.hidden=!signed||!S.athletes.length;
   $("#logoutBtn").hidden=!signed;
   if(S.view==="login")renderLogin();else if(S.view==="join")$("#jMsg").textContent=$("#jMsg").textContent||"";
   else if(S.view==="program")renderProgram();else if(S.view==="lapor")renderLapor();else if(S.view==="pantau")renderPantau();else if(S.view==="atlet")renderAtlet();
