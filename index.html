@@ -258,6 +258,10 @@ img{max-width:100%}
 .sub{font-size:12px;color:var(--ink2);font-weight:400}
 .up{color:var(--ok);font-weight:600} .down{color:var(--bad);font-weight:600}
 @media (prefers-reduced-motion:reduce){.dayrec>summary::before{transition:none}}
+.pblk{display:flex;flex-direction:column;gap:5px}
+.note-blk{background:var(--sunk);border-left:3px solid var(--cyan)}
+.vidlist{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+#rProg{display:flex;flex-direction:column;gap:12px}
 .lnk{color:var(--royal);text-decoration:underline;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .lnk.yt{font-weight:600}
 .prog .lnk{-webkit-touch-callout:default}
@@ -266,6 +270,36 @@ img{max-width:100%}
 .chart .mk rect[fill^="var"],.chart .mk circle{transition:opacity .12s}
 .chart .mk:hover rect[fill^="var"],.chart .mk:hover circle{opacity:.72}
 @media (prefers-reduced-motion:reduce){.chart .mk rect,.chart .mk circle{transition:none}}
+/* ---- tampilan cetak program (PDF) ---- */
+#printArea{font-family:var(--f-body);color:#0A1838}
+@media print{
+  @page{size:A4;margin:14mm 13mm 16mm}
+  body{background:#fff}
+  body::before{display:none}
+  .mast,.tabs,main,.toast,dialog,#globalNote{display:none!important}
+  #printArea{display:block!important;visibility:visible}
+  #printArea[hidden]{display:block!important}
+  .phead{border-bottom:2px solid #0B1F4D;padding-bottom:8px;margin-bottom:14px}
+  .pclub{font-family:var(--f-display);font-size:9.5pt;font-weight:700;letter-spacing:.18em;color:#13A9CF}
+  .phead h1{font-family:var(--f-display);font-size:21pt;font-weight:800;color:#0B1F4D;margin:2px 0;text-transform:uppercase}
+  .psub{font-size:9.5pt;color:#4A5A7A}
+  .pweek{break-before:page;margin-top:0}
+  .pweek:first-of-type{break-before:auto}
+  .pweek h2{font-family:var(--f-display);font-size:15pt;font-weight:800;color:#0B1F4D;text-transform:uppercase;
+    border-bottom:1px solid #D3DCEA;padding-bottom:3px;margin-bottom:3px}
+  .pwsub{font-size:9pt;color:#4A5A7A;margin-bottom:9px}
+  .pday{break-inside:avoid;margin-bottom:10px}
+  .pday h3{font-family:var(--f-display);font-size:11.5pt;font-weight:700;margin-bottom:4px}
+  .psess{break-inside:avoid;border-left:3px solid #1E5BD8;padding:0 0 0 9px;margin:0 0 9px}
+  .pst{font-weight:700;font-size:10.5pt}
+  .pmeta{font-size:8.8pt;color:#4A5A7A;margin-bottom:4px}
+  .pbox{white-space:pre-wrap;font-family:"Consolas","Courier New",monospace;font-size:9.2pt;
+    background:#F3F6FB;border-radius:4px;padding:6px 8px;margin-bottom:4px}
+  .pnote{font-size:9.2pt;background:#E8EEF7;border-left:2px solid #13A9CF;padding:5px 8px;margin-bottom:4px}
+  .pvid,.pmet{font-size:8.8pt;color:#4A5A7A;margin-bottom:3px;overflow-wrap:anywhere}
+  .pfoot{margin-top:14px;padding-top:7px;border-top:1px solid #D3DCEA;font-size:8.5pt;color:#4A5A7A;font-style:italic}
+}
+@media screen{#printArea{display:none}}
 .seg button.now{box-shadow:inset 0 -3px 0 var(--cyan)}
 </style>
 </head>
@@ -330,6 +364,7 @@ img{max-width:100%}
       <button class="btn sm coach" id="blockSet">Atur mulai blok</button>
       <button class="btn sm coach" id="copyWeek">Salin minggu ini</button>
       <button class="btn sm coach" id="copyProgBtn">Salin ke atlet lain</button>
+      <button class="btn sm coach" id="printBtn">Cetak PDF</button>
       <button class="btn sm coach" id="wordBtn">Unduh Word</button>
       <button class="btn sm coach" id="estBtn">Atur estimasi</button>
       <button class="btn sm danger coach" id="wipeBtn">Hapus data</button>
@@ -366,7 +401,7 @@ img{max-width:100%}
     </div>
     <form class="panel" id="rForm" hidden>
       <div class="bar"><span id="rKind"></span><h3 id="rTitle" class="grow"></h3></div>
-      <div class="prog" id="rProg"></div>
+      <div id="rProg"></div>
       <div class="fields">
         <label class="f">Status<select id="rStatus"><option value="full">Selesai penuh</option><option value="partial">Selesai sebagian</option><option value="skip">Tidak latihan</option></select></label>
         <label class="f">Durasi aktual (menit)<input type="number" id="rDur" min="0" max="400" inputmode="numeric"></label>
@@ -424,6 +459,7 @@ img{max-width:100%}
   </section>
 </main>
 
+<div id="printArea" hidden></div>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 <div class="toast" id="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
@@ -549,6 +585,22 @@ function linkify(text){
     if(label.length>46)label=label.slice(0,44)+"…";
     return `<a class="lnk${yt?" yt":""}" href="${u}" target="_blank" rel="noopener noreferrer">${yt?"&#9654; ":""}${label}</a>`+tail})}
 const ts=v=>v?Date.parse(v):0;
+// Daftar video: satu per baris, boleh "Nama — https://..." atau URL saja.
+function videoList(txt){return String(txt||"").split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+  const m=l.match(/(https?:\/\/[^\s<>"']+)/);
+  if(!m)return{label:l,url:""};
+  const label=l.slice(0,m.index).replace(/[\s:—–-]+$/,"").trim();
+  return{label,url:m[1]}})}
+function videoHtml(txt){const v=videoList(txt);if(!v.length)return"";
+  return `<ul class="vidlist">${v.map(x=>x.url
+    ? `<li><a class="lnk yt" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">&#9654; ${esc(x.label||x.url.replace(/^https?:\/\//,""))}</a></li>`
+    : `<li>${esc(x.label)}</li>`).join("")}</ul>`}
+// Tiga bagian program: isi latihan, keterangan/target, video gerakan
+function progBlocks(s,o){o=o||{};
+  const p=s.content?`<div class="pblk"><div class="lbl">Program latihan</div><div class="prog">${linkify(s.content)}</div></div>`:"";
+  const n=s.notes?`<div class="pblk"><div class="lbl">Keterangan &amp; target</div><div class="prog note-blk">${linkify(s.notes)}</div></div>`:"";
+  const v=s.video?`<div class="pblk"><div class="lbl">Video gerakan</div>${videoHtml(s.video)}</div>`:"";
+  return (p+n+v)||(o.empty||"")}
 
 // ---------- Supabase ----------
 const CFG_LOADED=!!window.DEVILRAYS_CONFIG;
@@ -564,8 +616,8 @@ function keyProblem(k){
 
 // map database rows ↔ app objects
 const fromAth=r=>({id:r.id,name:r.name,group:r.grp||"",events:r.events||"",code:r.code,startDate:r.start_date||null,weeks:r.weeks||4});
-const fromSes=r=>({id:r.id,kind:r.kind,date:r.date,slot:r.slot,focus:r.focus,duration:r.duration,volume:r.volume,title:r.title,content:r.content,metrics:r.metrics||[],athleteIds:r.athlete_ids||[],by:r.created_by||null,byUpd:r.updated_by||null,createdAt:ts(r.created_at),updatedAt:ts(r.updated_at)});
-const toSes=s=>({kind:s.kind,date:s.date,slot:s.slot||"",focus:s.focus||"",duration:s.duration||0,volume:s.volume||0,title:s.title||"",content:s.content||"",metrics:s.metrics||[],athlete_ids:s.athleteIds||[]});
+const fromSes=r=>({id:r.id,kind:r.kind,date:r.date,slot:r.slot,focus:r.focus,duration:r.duration,volume:r.volume,title:r.title,content:r.content,notes:r.notes||"",video:r.video||"",metrics:r.metrics||[],athleteIds:r.athlete_ids||[],by:r.created_by||null,byUpd:r.updated_by||null,createdAt:ts(r.created_at),updatedAt:ts(r.updated_at)});
+const toSes=s=>({kind:s.kind,date:s.date,slot:s.slot||"",focus:s.focus||"",duration:s.duration||0,volume:s.volume||0,title:s.title||"",content:s.content||"",notes:s.notes||"",video:s.video||"",metrics:s.metrics||[],athlete_ids:s.athleteIds||[]});
 const fromRep=r=>({id:r.id,sessionId:r.session_id,athleteId:r.athlete_id,date:r.date,kind:r.kind,title:r.title,status:r.status,rpe:r.rpe,duration:r.duration,feel:r.feel,sleep:r.sleep==null?null:Number(r.sleep),note:r.note,results:r.results||[],role:r.role,by:r.by_user,createdAt:ts(r.created_at),updatedAt:ts(r.updated_at)});
 
 async function fetchAll(build){let out=[],from=0;const step=1000;
@@ -577,7 +629,16 @@ const S={role:"loading",me:null,email:"",
   athletes:[],sessions:[],reports:[],links:[],coaches:[],
   blockStart:null,viewOffset:0,week:LS.get("week",0),progAth:LS.get("progAth",""),
   loaded:false,view:"program",
-  rAth:LS.get("rAth",""),rDate:today(),rRole:LS.get("rRole","Atlet"),rSess:null,rRpe:null,mAth:"",est:clone(EST_DEFAULT)};
+  rAth:LS.get("rAth",""),rDate:today(),rRole:LS.get("rRole","Atlet"),rSess:null,rRpe:null,mAth:"",est:clone(EST_DEFAULT),
+  openRec:new Set(),openRecFor:null,lastSig:""};
+// Tanda isi data. Dipakai supaya penyegaran tiap 60 detik tidak menggambar ulang
+// tab Pantau kalau datanya memang tidak berubah — itu yang dulu menutup
+// kembali tanggal riwayat yang sedang dibuka.
+function dataSig(){
+  let a=S.athletes.length+"/"+S.sessions.length+"/"+S.reports.length,t=0;
+  for(const s of S.sessions)t+=s.updatedAt||0;
+  for(const r of S.reports)t+=r.updatedAt||0;
+  return a+"/"+t}
 const coach=()=>S.role==="coach";
 const fam=()=>S.role==="family";
 const coachName=uid=>{const c=S.coaches.find(x=>x.userId===uid);return c?(c.name||"Coach"):null};
@@ -716,7 +777,7 @@ function openSession(id){const s=S.sessions.find(x=>x.id===id);if(!s)return;
   const canReport=coach()||s.date>=cutoff();
   dlgOpen(`<div class="bar"><span class="k k-${s.kind}">${KINDS[s.kind]}${s.slot?" · "+esc(s.slot):""}</span><span class="grow" style="font-size:14px;color:var(--ink2)">${DAYN[dayIdx(s.date)]}, ${fmtShort(s.date)}${s.focus?" · "+esc(s.focus):""}${s.duration?" · "+s.duration+" menit":""}${s.kind==="swim"&&s.volume?" · "+(+s.volume).toLocaleString("id-ID")+" m":""}</span></div>
   <h3>${esc(s.title||KINDS[s.kind])}</h3>
-  ${s.content?`<div class="prog">${linkify(s.content)}</div>`:""}
+  ${progBlocks(s)}
   ${estBox(estOf(s),+s.duration||0)}
   ${metrics?`<div><div class="lbl">Yang dilaporkan</div><ul>${metrics}</ul></div>`:""}
   <div><div class="lbl" style="margin-bottom:6px">Hasil laporan${coach()?` (${reps.filter(x=>x.r).length}/${reps.length})`:""}</div>
@@ -744,6 +805,7 @@ function readEditor(){
   if(!$("#eKind"))return null;
   return{kind:$("#eKind").value,date:$("#eDate").value,slot:$("#eSlot").value,focus:$("#eFocus").value,
     duration:$("#eDur").value,volume:$("#eVol")?$("#eVol").value:"",title:$("#eTitle").value,content:$("#eContent").value,
+    notes:$("#eNotes")?$("#eNotes").value:"",video:$("#eVideo")?$("#eVideo").value:"",
     metrics:[...document.querySelectorAll("#eMets .mrow")].map(r=>({label:r.querySelector(".mL").value,target:r.querySelector(".mT").value})),
     athleteIds:[...document.querySelectorAll(".eAth:checked")].map(x=>x.value),
     rep:[...document.querySelectorAll(".eRep:checked:not(:disabled)")].map(x=>x.value)}}
@@ -752,13 +814,14 @@ function applyDraft(d){
   const set=(sel,v)=>{const el=$(sel);if(el&&v!=null)el.value=v};
   set("#eKind",d.kind);set("#eDate",d.date);set("#eSlot",d.slot);set("#eFocus",d.focus);
   set("#eDur",d.duration);set("#eVol",d.volume);set("#eTitle",d.title);set("#eContent",d.content);
+  set("#eNotes",d.notes);set("#eVideo",d.video);
   document.querySelectorAll(".eAth").forEach(c=>c.checked=(d.athleteIds||[]).includes(c.value));
   document.querySelectorAll(".eRep:not(:disabled)").forEach(c=>c.checked=(d.rep||[]).includes(c.value));
   const box=$("#eMets");if(box&&Array.isArray(d.metrics)){box.innerHTML="";d.metrics.forEach(m=>window.__metRow&&window.__metRow(m))}}
 function saveDraft(){
   if(!draftKey)return;
   const body=readEditor();if(!body)return;
-  const empty=!body.title.trim()&&!body.content.trim()&&!body.focus.trim()&&!body.metrics.some(m=>m.label.trim());
+  const empty=!body.title.trim()&&!body.content.trim()&&!(body.notes||"").trim()&&!(body.video||"").trim()&&!body.focus.trim()&&!body.metrics.some(m=>m.label.trim());
   try{ if(empty){localStorage.removeItem(DKEY(draftKey));draftDirty=false}
        else{localStorage.setItem(DKEY(draftKey),JSON.stringify({at:Date.now(),body}));draftDirty=true;
             const st=$("#eDraft");if(st)st.textContent="Draf tersimpan otomatis "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}
@@ -791,13 +854,15 @@ function openEditor(s,date){
   </div>
   <datalist id="zoneList"></datalist>
   <label class="f">Judul<input type="text" id="eTitle" value="${esc(s.title||"")}" maxlength="80" placeholder="mis. Aerobic + kick, Lower body strength"></label>
-  <label class="f">Program (set, repetisi, interval, catatan teknik)<textarea id="eContent" placeholder="WU 800 mix&#10;Main 8×100 Free @1:40 EN-2&#10;CD 300">${esc(s.content||"")}</textarea></label>
+  <label class="f">Program latihan (set, repetisi, interval)<textarea id="eContent" placeholder="WU 800 mix&#10;Main 8×100 Free @1:40 EN-2&#10;CD 300">${esc(s.content||"")}</textarea></label>
   <details class="help"><summary>Cara menulis agar estimasi terhitung</summary><ul>
     <li><b>Renang:</b> <code>8×100 @1:40</code>, <code>3×(4×200 @3:00) r:1:00</code>, <code>WU 800</code> atau <code>4×25 max</code> tanpa interval dihitung dari pace dasar. Kata <code>kick</code>, <code>drill</code>, <code>pull</code>, <code>max/dive</code> mengubah pace.</li>
     <li><b>Interval kerja/istirahat:</b> <code>Tabata 8×20/10</code>, <code>4×(30s on/30s off)</code>, EMOM <code>10×5 burpee @1:00</code>.</li>
     <li><b>Set × repetisi:</b> <code>Back Squat 4×6</code>, <code>Lunge 3×8/kaki</code>, <code>Pull-up 4×max</code>, <code>Cat-cow 10×</code>.</li>
     <li><b>Durasi:</b> <code>Plank 3×45 dtk</code>, <code>Stretch 2×30 dtk/sisi</code>. Tulis <code>rest 90</code> atau <code>r:1:30</code> untuk mengganti istirahat bawaan.</li>
     <li><b>Sirkuit:</b> baris <code>3 ronde rest 1:00</code>, lalu gerakan di baris berikutnya, akhiri dengan baris kosong.</li></ul></details>
+  <label class="f">Keterangan / target program<textarea id="eNotes" style="min-height:80px" placeholder="mis. Jaga stroke rate 32–34. Target 100 ke-6 sampai ke-8 di bawah 1:10.&#10;Kalau bahu terasa nyeri, ganti pull dengan kick.">${esc(s.notes||"")}</textarea></label>
+  <label class="f">Video gerakan (satu tautan per baris, boleh diberi nama)<textarea id="eVideo" style="min-height:64px" placeholder="Teknik catch — https://youtu.be/xxxx&#10;Contoh squat — https://youtu.be/yyyy">${esc(s.video||"")}</textarea></label>
   <div id="eRestore"></div>
   <div class="bar"><span class="grow" id="eDraft" style="font-size:12px;color:var(--ink2)"></span></div>
   <div id="ePeriodWarn"></div>
@@ -848,6 +913,7 @@ function openEditor(s,date){
     if(!chkPeriod()){toast("Tanggal di luar periode program atlet");return}
     const body={kind,date:d,slot:$("#eSlot").value,focus:$("#eFocus").value.trim(),duration:+$("#eDur").value||0,volume:kind==="swim"?(+$("#eVol").value||0):0,
       title:$("#eTitle").value.trim(),content:$("#eContent").value,
+      notes:$("#eNotes").value.trim(),video:$("#eVideo").value.trim(),
       metrics:[...mets.querySelectorAll(".mrow")].map(r=>({label:r.querySelector(".mL").value.trim(),target:r.querySelector(".mT").value.trim()})).filter(m=>m.label),
       athleteIds:[...document.querySelectorAll(".eAth:checked")].map(x=>x.value)};
     $("#eSave").disabled=true;let error;
@@ -1079,6 +1145,19 @@ async function downloadWord(){
               ? new D.ExternalHyperlink({link:t,children:[new TextRun({text:t,font:"Consolas",size:20,color:"1E5BD8",underline:{}})]})
               : new TextRun({text:t,font:"Consolas",size:20,color:INK}));
             kids.push(new Paragraph({children:runs,spacing:{after:20},indent:{left:340}}))});
+          if(x.notes){
+            kids.push(P("Keterangan & target:",{italics:true,color:GREY,size:19,before:60,after:20}));
+            String(x.notes).split(/\n/).filter(l=>l.trim()).forEach(l=>kids.push(P(l.trim(),{size:20,after:20})));
+          }
+          const vids=videoList(x.video);
+          if(vids.length){
+            kids.push(P("Video gerakan:",{italics:true,color:GREY,size:19,before:60,after:20}));
+            vids.forEach(v=>kids.push(new Paragraph({children:v.url
+              ?[new TextRun({text:(v.label?v.label+" — ":""),font:"Calibri",size:19,color:INK}),
+                new D.ExternalHyperlink({link:v.url,children:[new TextRun({text:v.url,font:"Calibri",size:19,color:"1E5BD8",underline:{}})]})]
+              :[new TextRun({text:v.label,font:"Calibri",size:19,color:INK})],
+              bullet:{level:0},spacing:{after:20}})));
+          }
           if((x.metrics||[]).length){
             kids.push(P("Yang dilaporkan:",{italics:true,color:GREY,size:19,before:60,after:20}));
             x.metrics.forEach(m=>kids.push(new Paragraph({children:[new TextRun({text:`${m.label}${m.target?" — target "+m.target:""}`,font:"Calibri",size:19,color:GREY})],bullet:{level:0},spacing:{after:20}})));
@@ -1099,6 +1178,85 @@ async function downloadWord(){
   finally{btn.disabled=false;btn.textContent=old}
 }
 
+// ---------- Cetak program ke PDF (coach) ----------
+// Menyiapkan tampilan khusus cetak lalu membuka dialog cetak browser;
+// di sana pilih "Save as PDF" / "Simpan sebagai PDF".
+function printProgram(){
+  const fr=frame();const filt=S.progAth;const a=filt?athById(filt):null;
+  dlgOpen(`<h3>Cetak program</h3>
+  <p style="margin:0;color:var(--ink2)">Setelah ditekan, pilih <b>Save as PDF</b> (atau <b>Simpan sebagai PDF</b>) di jendela cetak browser.</p>
+  <div class="fields">
+    <label class="f">Bagian yang dicetak<select id="prScope">
+      <option value="week">Minggu ${S.week+1} saja</option>
+      <option value="all" selected>Seluruh program${a?` (${fr.weeks} minggu)`:""}</option></select></label>
+  </div>
+  <div class="chk" style="flex-direction:column;align-items:flex-start">
+    <label><input type="checkbox" id="prNotes" checked> Sertakan keterangan &amp; target</label>
+    <label><input type="checkbox" id="prVideo" checked> Sertakan tautan video</label>
+    <label><input type="checkbox" id="prMet" checked> Sertakan daftar yang dilaporkan</label>
+    <label><input type="checkbox" id="prEst"> Sertakan estimasi durasi per sesi</label>
+  </div>
+  <div class="acts"><button class="btn" id="prC">Batal</button><button class="btn pri" id="prGo">Buka jendela cetak</button></div>`);
+  $("#prC").onclick=dlgClose;
+  $("#prGo").onclick=()=>{
+    const opt={notes:$("#prNotes").checked,video:$("#prVideo").checked,met:$("#prMet").checked,est:$("#prEst").checked,
+      from:$("#prScope").value==="week"?S.week:0,to:$("#prScope").value==="week"?S.week:fr.weeks-1};
+    dlgClose();buildPrint(fr,a,opt);
+    requestAnimationFrame(()=>{window.print()})};
+}
+function buildPrint(fr,a,o){
+  const filt=S.progAth;
+  const all=S.sessions.filter(x=>x.date>=fr.start&&x.date<=fr.end&&(!filt||assigned(x,filt)));
+  const DAYL=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
+  const who=S.coaches.find(c=>c.userId===S.me);
+  let out=`<div class="phead">
+    <div class="pclub">DEVILRAYS AQUATICS · REMOTE COACHING</div>
+    <h1>${a?esc(a.name):"Program Latihan"}</h1>
+    <div class="psub">${a&&period(a)?`Program ${fmtShort(fr.start)} – ${fmtShort(fr.end)} ${parse(fr.end).getFullYear()} · ${fr.weeks} minggu`:`${fmtShort(fr.start)} – ${fmtShort(fr.end)} ${parse(fr.end).getFullYear()}`}${a&&a.group?" · "+esc(a.group):""}${a&&a.events?" · "+esc(a.events):""}</div>
+  </div>`;
+  let any=false;
+  for(let w=o.from;w<=o.to;w++){
+    const ws=addDays(fr.start,w*7),we=addDays(ws,6);
+    const wk=all.filter(x=>x.date>=ws&&x.date<=we).sort((x,y)=>x.date.localeCompare(y.date)||(x.slot||"").localeCompare(y.slot||""));
+    if(!wk.length)continue;
+    any=true;
+    const vol=wk.filter(x=>x.kind==="swim").reduce((t,x)=>t+(+x.volume||0),0);
+    const mins=Math.round(wk.reduce((t,x)=>t+(estOf(x).total||(+x.duration||0)*60),0)/60);
+    out+=`<section class="pweek"><h2>Minggu ${w+1}</h2>
+      <div class="pwsub">${fmtShort(ws)} – ${fmtShort(we)} · ${wk.length} sesi · ≈${mins} menit${vol?` · ${(vol/1000).toFixed(1)} km renang`:""}</div>`;
+    for(let i=0;i<7;i++){
+      const d=addDays(ws,i);const day=wk.filter(x=>x.date===d);if(!day.length)continue;
+      out+=`<div class="pday"><h3>${DAYL[i]}, ${fmtShort(d)}</h3>`;
+      for(const x of day){
+        const e=estOf(x);
+        const names=filt?"":(x.athleteIds||[]).map(athName).filter(Boolean).join(", ");
+        const meta=[KINDS[x.kind],x.slot,x.focus,
+          x.kind==="swim"&&x.volume?(+x.volume).toLocaleString("id-ID")+" m":"",
+          o.est?(e.total?"≈"+fmtD(e.total):(x.duration?x.duration+" menit":"")):(x.duration?x.duration+" menit":""),
+          names||(filt?"":"semua atlet")].filter(Boolean).join(" · ");
+        out+=`<div class="psess"><div class="pst">${esc(x.title||KINDS[x.kind])}</div>
+          <div class="pmeta">${esc(meta)}</div>`;
+        if(x.content)out+=`<div class="pbox">${esc(x.content)}</div>`;
+        if(o.notes&&x.notes)out+=`<div class="pnote"><b>Keterangan &amp; target.</b> ${esc(x.notes)}</div>`;
+        if(o.video){const v=videoList(x.video);
+          if(v.length)out+=`<div class="pvid"><b>Video:</b> ${v.map(y=>esc((y.label?y.label+" — ":"")+y.url)).join(" · ")}</div>`}
+        if(o.met&&(x.metrics||[]).length)
+          out+=`<div class="pmet"><b>Dilaporkan:</b> ${x.metrics.map(m=>esc(m.label+(m.target?" (target "+m.target+")":""))).join(" · ")}</div>`;
+        out+=`</div>`;
+      }
+      out+=`</div>`;
+    }
+    out+=`</section>`;
+  }
+  if(!any)out+=`<p>Belum ada sesi pada bagian ini.</p>`;
+  out+=`<div class="pfoot">Disusun oleh ${esc(who?.name||S.email||"Coach")} · dicetak ${new Date().toLocaleDateString("id-ID",{dateStyle:"long"})}</div>`;
+  const box=$("#printArea");box.innerHTML=out;box.hidden=false;
+}
+let prClear=0;
+addEventListener("afterprint",()=>{clearTimeout(prClear);
+  prClear=setTimeout(()=>{const b=$("#printArea");if(b){b.hidden=true;b.innerHTML=""}},1200)});
+
+$("#printBtn").onclick=printProgram;
 $("#copyProgBtn").onclick=copyProgram;
 $("#wordBtn").onclick=downloadWord;
 if($("#xlsBtn"))$("#xlsBtn").onclick=downloadExcel;
@@ -1186,16 +1344,29 @@ function renderLapor(){
     b.onclick=()=>{S.rSess=s.id;renderLapor()};pick.appendChild(b)});
   fillForm();
 }
+// Pasangkan hasil laporan ke baris program. Nomor baris dipakai lebih dulu,
+// supaya dua baris bernama sama (mis. 2×100 di awal dan akhir piramida)
+// tidak saling menimpa. Laporan lama yang belum punya nomor dicocokkan
+// per nama, berurutan, dan tiap hasil hanya dipakai sekali.
+function matchResults(mets,res){
+  const out=new Array(mets.length).fill(null);const used=new Set();
+  res.forEach((x,k)=>{const i=x&&typeof x.i==="number"?x.i:-1;
+    if(i>=0&&i<mets.length&&!out[i]){out[i]=x;used.add(k)}});
+  mets.forEach((m,i)=>{if(out[i])return;
+    const k=res.findIndex((x,j)=>!used.has(j)&&x.label===m.label);
+    if(k>=0){out[i]=res[k];used.add(k)}});
+  return out}
 function fillForm(){
   const s=S.sessions.find(x=>x.id===S.rSess);if(!s){$("#rForm").hidden=true;return}
   $("#rForm").hidden=false;const r=repFor(s.id,S.rAth)||{};
   $("#rKind").innerHTML=`<span class="k k-${s.kind}">${KINDS[s.kind]}</span>`;$("#rTitle").textContent=s.title||KINDS[s.kind];
-  $("#rProg").innerHTML=s.content?linkify(s.content):"";$("#rProg").hidden=!s.content;
+  const pb=progBlocks(s);$("#rProg").innerHTML=pb;$("#rProg").hidden=!pb;
   $("#rStatus").value=r.status||"full";$("#rDur").value=r.duration??(s.duration||estMin(s)||"");$("#rFeel").value=r.feel??"";$("#rSleep").value=r.sleep??"";$("#rNote").value=r.note||"";
   S.rRpe=r.rpe??null;drawRpe();
   const box=$("#rMetrics");const mets=s.metrics||[];const res=r.results||[];
+  const matched=matchResults(mets,res);
   box.innerHTML=mets.length?`<div class="lbl">${s.kind==="swim"?"Catatan waktu":s.kind==="gym"?"Beban yang dipakai":"Hasil"}</div>`:"";
-  mets.forEach((m,i)=>{const prev=res.find(x=>x.label===m.label)||{};const row=document.createElement("div");row.className="metric";
+  mets.forEach((m,i)=>{const prev=matched[i]||{};const row=document.createElement("div");row.className="metric";
     const inputs=s.kind==="swim"?`<input type="text" class="mv" data-i="${i}" value="${esc(prev.value||"")}" placeholder="32.4 32.1 31.9 …" inputmode="decimal"><span class="hint">Pisahkan tiap repetisi dengan spasi. Format 32.4 atau 1:05.30</span>`
       :s.kind==="gym"?`<div style="display:flex;gap:6px"><input type="text" class="mv" data-i="${i}" value="${esc(prev.value||"")}" placeholder="kg, mis. 40" inputmode="decimal" style="flex:1;min-width:0"><input type="text" class="mr" data-i="${i}" value="${esc(prev.reps||"")}" placeholder="set×rep" style="flex:1;min-width:0"></div><span class="hint">Beban kerja tertinggi dan set×rep yang benar-benar dilakukan</span>`
       :`<input type="text" class="mv" data-i="${i}" value="${esc(prev.value||"")}" placeholder="hasil / keterangan">`;
@@ -1214,7 +1385,7 @@ $("#rForm").onsubmit=async e=>{e.preventDefault();
   const status=$("#rStatus").value;
   if(status!=="skip"&&S.rRpe==null){toast("Pilih RPE dulu");return}
   const results=(s.metrics||[]).map((m,i)=>{const v=(document.querySelector(`.mv[data-i="${i}"]`)?.value||"").trim();const reps=(document.querySelector(`.mr[data-i="${i}"]`)?.value||"").trim();
-    const o={label:m.label,value:v};if(reps)o.reps=reps;if(s.kind==="swim"){o.secs=splitTimes(v).map(parseTime).filter(x=>x!=null)}if(s.kind==="gym"){const kg=parseFloat(v.replace(",","."));if(!isNaN(kg))o.kg=kg}return o}).filter(o=>o.value);
+    const o={i,label:m.label,value:v};if(reps)o.reps=reps;if(s.kind==="swim"){o.secs=splitTimes(v).map(parseTime).filter(x=>x!=null)}if(s.kind==="gym"){const kg=parseFloat(v.replace(",","."));if(!isNaN(kg))o.kg=kg}return o}).filter(o=>o.value);
   const row={session_id:s.id,athlete_id:S.rAth,date:s.date,kind:s.kind,title:s.title||"",status,rpe:status==="skip"?null:S.rRpe,duration:status==="skip"?0:(+$("#rDur").value||0),
     feel:$("#rFeel").value?+$("#rFeel").value:null,sleep:$("#rSleep").value?+$("#rSleep").value:null,note:$("#rNote").value.trim(),results,role:S.rRole,by_user:S.me};
   $("#rSave").disabled=true;
@@ -1453,6 +1624,10 @@ function renderPantau(){
 $("#mAthlete").onchange=e=>{S.mAth=e.target.value;renderPantau()};
 function renderDetail(){
   const box=$("#mDetail");const aid=S.mAth;
+  // Ganti atlet = mulai dari bawaan (baris terbaru terbuka)
+  if(S.openRecFor!==aid){S.openRec=new Set();S.openRecFor=aid}
+  const seeded=S.openRec.size>0;
+  const isOpen=(key,first)=>seeded?S.openRec.has(key):first;
   const reps=S.reports.filter(r=>!aid||r.athleteId===aid).sort((a,b)=>b.date.localeCompare(a.date)||((b.updatedAt||0)-(a.updatedAt||0))).slice(0,aid?60:30);
   let hist="";
   if(aid){
@@ -1470,11 +1645,16 @@ function renderDetail(){
       return Object.values(days).sort((a,b)=>b.date.localeCompare(a.date));   // terbaru dulu
     };
     // Catatan sebelumnya untuk set yang sama, supaya selisihnya terlihat
-    const prevOf=(kind,label,date,pick)=>{
+    // Set dibandingkan dengan set bernama sama pada urutan yang sama,
+    // jadi 2×100 pertama dibandingkan dengan 2×100 pertama, bukan yang terakhir.
+    const ordOf=(arr,idx)=>arr.slice(0,idx).filter(y=>y.label===arr[idx].label).length;
+    const prevOf=(kind,label,ord,date,pick)=>{
       let best=null;
-      S.reports.filter(r=>r.athleteId===aid&&r.kind===kind&&r.date<date).forEach(r=>(r.results||[]).forEach(x=>{
-        if(x.label!==label)return;const v=pick(x);if(v==null)return;
-        if(!best||r.date>best.date)best={date:r.date,v}}));
+      S.reports.filter(r=>r.athleteId===aid&&r.kind===kind&&r.date<date).forEach(r=>{
+        const arr=r.results||[];
+        arr.forEach((x,j)=>{if(x.label!==label||ordOf(arr,j)!==ord)return;
+          const v=pick(x);if(v==null)return;
+          if(!best||r.date>best.date)best={date:r.date,v}})});
       return best};
     const longDate=d=>DAYN[dayIdx(d)]+", "+fmtShort(d)+" "+parse(d).getFullYear();
 
@@ -1485,13 +1665,14 @@ function renderDetail(){
       const body=d.sessions.map(x=>`
         <div class="dgrp"><div class="dgrp-h">${esc(x.title)}${x.focus?` <span class="pill mute">${esc(x.focus)}</span>`:""}${x.rpe!=null?` <span class="sub">RPE ${x.rpe}</span>`:""}</div>
         <div class="tblwrap"><table><thead><tr><th>Set</th><th class="num">Rep</th><th class="num">Terbaik</th><th class="num">Rata²</th><th class="num">Terlambat</th><th class="num">vs sebelumnya</th></tr></thead><tbody>
-        ${x.items.map(it=>{const best=Math.min(...it.secs),avg=it.secs.reduce((a,b)=>a+b,0)/it.secs.length;
-          const pv=prevOf("swim",it.label,d.date,y=>y.secs&&y.secs.length?Math.min(...y.secs):null);
+        ${x.items.map((it,ii)=>{const best=Math.min(...it.secs),avg=it.secs.reduce((a,b)=>a+b,0)/it.secs.length;
+          const pv=prevOf("swim",it.label,ordOf(x.items,ii),d.date,y=>y.secs&&y.secs.length?Math.min(...y.secs):null);
           const diff=pv?best-pv.v:null;
           return `<tr><td>${esc(it.label)}<div class="sub num">${esc(it.value||"")}</div></td><td class="num">${it.secs.length}</td><td class="num"><b>${fmtTime(best)}</b></td><td class="num">${fmtTime(avg)}</td><td class="num">${fmtTime(Math.max(...it.secs))}</td>
             <td class="num">${diff==null?"<span class='sub'>—</span>":`<span class="${diff<0?"up":diff>0?"down":"sub"}">${diff<0?"▼ ":diff>0?"▲ ":""}${Math.abs(diff).toFixed(2)} dtk</span><div class="sub">dari ${fmtShort(pv.date)}</div>`}</td></tr>`}).join("")}
         </tbody></table></div></div>`).join("");
-      return `<details class="dayrec"${i===0?" open":""}><summary><span class="dd">${esc(longDate(d.date))}</span><span class="th">${esc(themes||"Renang")}</span><span class="cnt">${n} set</span></summary>${body}</details>`}).join("");
+      const key="swim|"+d.date;
+      return `<details class="dayrec" data-k="${key}"${isOpen(key,i===0)?" open":""}><summary><span class="dd">${esc(longDate(d.date))}</span><span class="th">${esc(themes||"Renang")}</span><span class="cnt">${n} set</span></summary>${body}</details>`}).join("");
 
     const gymDays=groupBy("gym");
     const gymHtml=gymDays.map((d,i)=>{
@@ -1500,12 +1681,13 @@ function renderDetail(){
       const body=d.sessions.map(x=>`
         <div class="dgrp"><div class="dgrp-h">${esc(x.title)}${x.focus?` <span class="pill mute">${esc(x.focus)}</span>`:""}${x.rpe!=null?` <span class="sub">RPE ${x.rpe}</span>`:""}</div>
         <div class="tblwrap"><table><thead><tr><th>Latihan</th><th class="num">Beban</th><th>Set×rep</th><th class="num">vs sebelumnya</th></tr></thead><tbody>
-        ${x.items.map(it=>{const pv=prevOf("gym",it.label,d.date,y=>y.kg??null);
+        ${x.items.map((it,ii)=>{const pv=prevOf("gym",it.label,ordOf(x.items,ii),d.date,y=>y.kg??null);
           const diff=(it.kg!=null&&pv)?it.kg-pv.v:null;
           return `<tr><td>${esc(it.label)}</td><td class="num"><b>${esc(it.value)}</b></td><td>${esc(it.reps||"")}</td>
             <td class="num">${diff==null?"<span class='sub'>—</span>":`<span class="${diff>0?"up":diff<0?"down":"sub"}">${diff>0?"▲ +":diff<0?"▼ ":""}${diff===0?"sama":Math.abs(diff)+" kg"}</span><div class="sub">dari ${fmtShort(pv.date)}</div>`}</td></tr>`}).join("")}
         </tbody></table></div></div>`).join("");
-      return `<details class="dayrec"${i===0?" open":""}><summary><span class="dd">${esc(longDate(d.date))}</span><span class="th">${esc(themes||"Gym")}</span><span class="cnt">${n} latihan</span></summary>${body}</details>`}).join("");
+      const key="gym|"+d.date;
+      return `<details class="dayrec" data-k="${key}"${isOpen(key,i===0)?" open":""}><summary><span class="dd">${esc(longDate(d.date))}</span><span class="th">${esc(themes||"Gym")}</span><span class="cnt">${n} latihan</span></summary>${body}</details>`}).join("");
 
     hist=`<div class="histwrap">
       <div class="panel"><h3>Riwayat catatan waktu</h3>
@@ -1523,6 +1705,12 @@ function renderDetail(){
     return `<div class="fitem"><div class="top"><span class="k k-${r.kind}">${KINDS[r.kind]||r.kind}</span><b>${esc(athName(r.athleteId))}</b><span>${esc(r.title||"")}</span>${st}</div>
       <div class="meta num">${DAYN[dayIdx(r.date)]} ${fmtShort(r.date)} · ${r.rpe!=null?"RPE "+r.rpe+" · ":""}${r.duration?r.duration+" mnt · beban "+Math.round(load(r))+" AU · ":""}${r.feel?"kondisi "+r.feel+"/5 · ":""}${r.sleep?"tidur "+r.sleep+" j · ":""}diisi ${esc(r.role||"")}</div>
       ${res?`<ul>${res}</ul>`:""}${r.note?`<div class="note">${esc(r.note)}</div>`:""}</div>`}).join("")||`<div class="empty">${S.loaded?"Belum ada laporan.":"Memuat…"}</div>`}</div></div>`;
+  box.querySelectorAll(".dayrec[data-k]").forEach(el=>el.addEventListener("toggle",()=>{
+    const k=el.dataset.k;
+    if(el.open)S.openRec.add(k);else S.openRec.delete(k);
+    // sekali pengguna menyentuh, daftar ini yang menentukan, bukan bawaan
+    if(!S.openRec.size)S.openRec.add("\u0000none");
+  }));
   const ma=$("#mAll");if(ma)ma.onclick=()=>{S.mAth="";renderPantau()};
 }
 
@@ -1660,6 +1848,7 @@ function watermark(name){if(name===wmName)return;wmName=name;const t=esc(name+" 
   document.body.style.setProperty("--wm",`url("data:image/svg+xml,${encodeURIComponent(svg)}")`)}
 
 function render(){
+  S.lastSig=dataSig();
   const signed=coach()||fam();
   $("#tabAtlet").hidden=!coach();$("#tabPantau").textContent=coach()?"Pantau":"Riwayat";
   document.querySelector(".tabs").hidden=!signed||(fam()&&!S.athletes.length);
@@ -1671,7 +1860,13 @@ function render(){
   if(S.view==="login")renderLogin();else if(S.view==="join")$("#jMsg").textContent=$("#jMsg").textContent||"";
   else if(S.view==="program")renderProgram();else if(S.view==="lapor")renderLapor();else if(S.view==="pantau")renderPantau();else if(S.view==="atlet")renderAtlet();
 }
-function refresh(){if(S.view!=="lapor")return render();const f=$("#rForm");if(f.hidden||!f.contains(document.activeElement))renderLapor()}
+function refresh(){
+  const sig=dataSig();
+  // Penyegaran berkala tidak boleh mengganggu tampilan yang sedang dibaca
+  if(sig===S.lastSig&&(S.view==="pantau"||S.view==="program"))return;
+  S.lastSig=sig;
+  if(S.view!=="lapor")return render();
+  const f=$("#rForm");if(f.hidden||!f.contains(document.activeElement))renderLapor()}
 
 // ---------- data loading ----------
 let loading=null;
