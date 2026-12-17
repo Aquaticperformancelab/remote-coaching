@@ -258,7 +258,34 @@ img{max-width:100%}
 .sub{font-size:12px;color:var(--ink2);font-weight:400}
 .up{color:var(--ok);font-weight:600} .down{color:var(--bad);font-weight:600}
 @media (prefers-reduced-motion:reduce){.dayrec>summary::before{transition:none}}
+.estbox tr.note td.nt{color:var(--ink2);font-size:13px;padding-left:20px}
+.estbox tr.note td.nt.num{color:var(--ink3)}
+.estbox td.at{font-family:var(--mono);font-size:11.5px;color:var(--ink3);width:44px;white-space:nowrap}
+.estbox td.iv{font-family:var(--mono);font-size:12px;color:var(--ink2);width:52px}
+.estbox .rndb{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--royal);color:#fff;border-radius:5px;padding:1px 8px}
+.estfoot{padding:6px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--ink2);text-align:right}
 .pblk{display:flex;flex-direction:column;gap:5px}
+/* ---- program berjenjang ---- */
+.prog2{display:flex;flex-direction:column;gap:3px;font-size:14.5px;line-height:1.5}
+.prog2 .pset{display:flex;align-items:baseline;gap:8px;padding:3px 0}
+.prog2 .pstx{flex:1;min-width:0;overflow-wrap:anywhere}
+.prog2 .spec{font-family:var(--mono);font-weight:700;white-space:nowrap}
+.prog2 .piv{flex:none;font-family:var(--mono);font-size:12.5px;color:var(--ink2);
+  background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.prog2 .pat{flex:none;font-family:var(--mono);font-size:12px;color:var(--ink3);min-width:42px}
+.prog2 .pnote{padding:1px 0 1px 16px;font-size:13.5px;color:var(--ink2);overflow-wrap:anywhere}
+.prog2 .ptext{padding:3px 0;overflow-wrap:anywhere}
+.prog2 .zone{font-family:var(--mono);font-size:12px;background:var(--sunk);
+  border-radius:5px;padding:1px 5px;color:var(--ink2);white-space:nowrap}
+.prog2 .pstart{font-size:12.5px;color:var(--ink2);margin-bottom:4px}
+.prog2 .rnd{margin:6px 0}
+.prog2 .rndh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.prog2 .rndb{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--royal);color:#fff;border-radius:6px;padding:2px 9px}
+.prog2 .rndl{flex:1;height:1px;background:var(--line)}
+.prog2 .rndc{border-left:2px solid var(--cyan);border-radius:0;padding-left:12px}
+.prog2 .rndf{font-size:12.5px;color:var(--ink2);padding-left:12px;margin-top:3px}
 .note-blk{background:var(--sunk);border-left:3px solid var(--cyan)}
 .vidlist{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
 #rProg{display:flex;flex-direction:column;gap:12px}
@@ -293,8 +320,24 @@ img{max-width:100%}
   .psess{break-inside:avoid;border-left:3px solid #1E5BD8;padding:0 0 0 9px;margin:0 0 9px}
   .pst{font-weight:700;font-size:10.5pt}
   .pmeta{font-size:8.8pt;color:#4A5A7A;margin-bottom:4px}
-  .pbox{white-space:pre-wrap;font-family:"Consolas","Courier New",monospace;font-size:9.2pt;
-    background:#F3F6FB;border-radius:4px;padding:6px 8px;margin-bottom:4px}
+  .pbox{background:#F3F6FB;border-radius:4px;padding:6px 9px;margin-bottom:4px;font-size:9.5pt;line-height:1.42}
+  .pbox .pset{display:flex;align-items:baseline;gap:7px;padding:1.5px 0;break-inside:avoid}
+  .pbox .pstx{flex:1}
+  .pbox .spec{font-family:"Consolas","Courier New",monospace;font-weight:700;white-space:nowrap}
+  .pbox .piv{flex:none;font-family:"Consolas","Courier New",monospace;font-size:8.5pt;
+    border:0.6pt solid #C3CEE0;border-radius:3px;padding:0 5px;background:#fff}
+  .pbox .pat{flex:none;font-family:"Consolas","Courier New",monospace;font-size:8pt;color:#6B7C99;min-width:30pt}
+  .pbox .pnote{padding:0 0 0 13pt;font-size:8.8pt;color:#4A5A7A}
+  .pbox .ptext{padding:1.5px 0}
+  .pbox .zone{font-family:"Consolas","Courier New",monospace;font-size:8pt;background:#E3EAF5;border-radius:3px;padding:0 4px}
+  .pbox .pstart{font-size:8.5pt;color:#4A5A7A;margin-bottom:3px}
+  .pbox .rnd{margin:4px 0;break-inside:avoid}
+  .pbox .rndh{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+  .pbox .rndb{font-family:"Consolas","Courier New",monospace;font-size:8pt;letter-spacing:.08em;
+    background:#0B1F4D;color:#fff;border-radius:3px;padding:0 6px}
+  .pbox .rndl{flex:1;height:0.6pt;background:#C3CEE0}
+  .pbox .rndc{border-left:1.5pt solid #13A9CF;border-radius:0;padding-left:9pt}
+  .pbox .rndf{font-size:8.3pt;color:#4A5A7A;padding-left:9pt;margin-top:2px}
   .pnote{font-size:9.2pt;background:#E8EEF7;border-left:2px solid #13A9CF;padding:5px 8px;margin-bottom:4px}
   .pvid,.pmet{font-size:8.8pt;color:#4A5A7A;margin-bottom:3px;overflow-wrap:anywhere}
   .pfoot{margin-top:14px;padding-top:7px;border-top:1px solid #D3DCEA;font-size:8.5pt;color:#4A5A7A;font-style:italic}
@@ -494,15 +537,50 @@ const fmtD=s=>{s=Math.round(s);if(s<60)return s+" dtk";const m=Math.round(s/60);
 const fmtClock=s=>{s=Math.round(s);const m=Math.floor(s/60),r=s%60;return m+":"+String(r).padStart(2,"0")};
 function restOf(txt){const m=txt.match(new RegExp("(?:\\br\\s*[:.]?|rest|istirahat|ist\\.?)\\s*"+TIME_RE,"i"));return m?parseT(m[1]):null}
 
-function estSwimSeg(seg,cfg){
+// ===== Pembaca baris program =====
+// Tiap baris program diberi peran. Hanya baris "set" yang ikut dihitung jarak
+// dan durasinya; baris "note" (keterangan anak) tidak pernah menyentuh angka.
+// Penulisan menjorok hanya mempengaruhi tampilan, bukan perhitungan.
+const ZONE_RE=/\b(EN\s?-?\s?[1-3]|AT|VO2\s?-?\s?MAX|SP\s?-?\s?[1-3]|LT|LP|PL|REC)\b/gi;
+const NOTE_KW=/^(?:reps?|rep|set|note|catatan|ket|keterangan|target|fokus|tempo|stroke|gaya)\b\s*\d*\s*[-–—:.)]/i;
+const SPEC_RE=/(\d+)\s*[x×]\s*(\d{2,4})\b/;
+const LEAD_KW=/^(wu|w\/u|warm(?:[- ]?up)?|cd|c\/d|cool(?:[- ]?down)?|pre|main|swim|pull|kick|drill|easy|ez|build|sprint|rec(?:overy)?|aerobic|loosen|choice)\b/i;
+// Pembuka ronde: "3x {", "3x", "3 rounds of", "3 ronde rest 1:00"
+function openOf(l){let m;
+  if((m=l.match(/^(\d+)\s*[x×]\s*\{(.*)$/)))return{n:+m[1],rest:m[2]};
+  if((m=l.match(/^(\d+)\s*[x×]\s*:?\s*$/)))return{n:+m[1],rest:""};
+  if((m=l.match(/^(\d+)\s*(?:rounds?|ronde|putaran|sirkuit|circuit)\b\s*(?:of\b)?\s*\{?\s*(.*)$/i)))return{n:+m[1],rest:m[2]};
+  return null}
+// Interval: @2:15, interval on 2:15, on 2:15, int 2:15 — selalu bentuk jam
+function ivOf(t){const m=t.match(/(?:@\s*|interval\s+on\s+|interval\s+|int\.?\s*|\bon\s+)(\d{1,2}\s*:\s*\d{2})/i);
+  return m?parseT(m[1].replace(/\s/g,"")):null}
+// Penanda paksa: [200m] mengunci jarak, [-] mengeluarkan baris dari hitungan
+function tagsOf(t){const o={force:null,skip:false};
+  let s=String(t).replace(/\[\s*-\s*\]/g,()=>{o.skip=true;return""});
+  s=s.replace(/\[\s*(\d{2,5})\s*m?\s*\]/gi,(_,n)=>{o.force=+n;return""});
+  o.text=s.replace(/\s{2,}/g," ").trim();return o}
+function startOf(l){const m=l.match(/^(?:start|mulai|jam)\s*[:.]?\s*(\d{1,2})[:.](\d{2})\s*$/i);
+  if(!m)return null;const hh=+m[1],mm=+m[2];
+  return (hh<24&&mm<60)?hh*3600+mm*60:null}
+
+function estSwimSeg(seg,cfg,force){
   const low=seg.toLowerCase();
   let rounds=1,inner=seg,outer="",m;
   if((m=seg.match(/(\d+)\s*[x×]\s*\(([^)]*)\)(.*)$/i))){rounds=+m[1];inner=m[2];outer=m[3]}
   let reps=1,dist=null;
-  if((m=inner.match(/(\d+)\s*[x×]\s*(\d{2,4})\b/i))&&+m[2]>=25){reps=+m[1];dist=+m[2]}
-  else{const nums=[...inner.replace(/@\s*[\d:'’"]+/g,"").matchAll(/(?<![\d:.\-])(\d{2,4})(?![\d:])/g)].map(x=>+x[1]).filter(n=>n>=25&&n%25===0);if(nums.length)dist=nums[0]}
+  if((m=inner.match(SPEC_RE))&&+m[2]>=25){reps=+m[1];dist=+m[2]}
+  else if(force){dist=force}
+  else{
+    // Tanpa "N x M": hanya baris yang jelas segmen renang yang dihitung,
+    // supaya kata berangka di tengah kalimat tidak ikut jadi meteran.
+    const head=inner.trim();
+    if(LEAD_KW.test(head)||/^\d/.test(head)){
+      const nums=[...head.replace(/@\s*[\d:'’"]+/g,"").matchAll(/(?<![\d:.\-])(\d{2,4})(?![\d:])/g)]
+        .map(x=>+x[1]).filter(n=>n>=25&&n%25===0);
+      if(nums.length)dist=nums[0]}}
+  if(force)dist=force;
   if(!dist)return null;
-  const iv=(m=inner.match(new RegExp("@\\s*"+TIME_RE,"i")))?parseT(m[1]):null;
+  const iv=ivOf(inner);
   const rr=restOf(inner);const roundRest=restOf(outer)||0;
   let mult=1,tag="";
   if(/kick|kaki/.test(low)){mult=1.3;tag="kick"}else if(/drill/.test(low)){mult=1.15;tag="drill"}else if(/pull/.test(low)){mult=1.05;tag="pull"}
@@ -512,7 +590,9 @@ function estSwimSeg(seg,cfg){
   else{const swim=dist/100*cfg.easyPace*mult;const rest=rr!=null?rr:(reps>1?(sprint?cfg.sprintRest:cfg.swimRest):0);per=swim+rest;
     how=`${reps>1?reps+"×":""}${dist} m dengan pace ${fmtClock(cfg.easyPace*mult)}/100${tag?" ("+tag+")":""}${rest?" + istirahat "+rest+" dtk":""}`}
   const total=rounds*reps*per+(rounds-1)*roundRest+(cfg.swimTrans||0);
-  return{sec:total,how:(rounds>1?`${rounds} ronde × (${how})`:how)+(roundRest&&rounds>1?` + ${rounds-1}× istirahat ${fmtClock(roundRest)}`:"")+(cfg.swimTrans?` + transisi ${cfg.swimTrans} dtk`:""),meters:rounds*reps*dist}}
+  return{sec:total,reps:rounds*reps,dist,iv,
+    how:(rounds>1?`${rounds} ronde × (${how})`:how)+(roundRest&&rounds>1?` + ${rounds-1}× istirahat ${fmtClock(roundRest)}`:"")+(cfg.swimTrans?` + transisi ${cfg.swimTrans} dtk`:""),
+    meters:rounds*reps*dist}}
 
 function catOf(line,kind){const l=line.toLowerCase();if(kind==="mobility")return"mobility";
   for(const k of["core","power","unilateral","strength","mobility"])if(CAT_KW[k].test(l))return k;return"other"}
@@ -538,24 +618,65 @@ function estDryLine(line,kind,cfg){
   return null}
 
 function estimate(s,cfg){
-  cfg=cfg||EST_DEFAULT;const out={total:0,meters:0,lines:[]};const kind=s.kind;
-  let mult=1,multRest=0,multLines=[],inBlock=false;
-  const flush=()=>{if(inBlock&&mult>1&&multLines.length){const sub=multLines.reduce((a,l)=>a+l.sec,0);const extra=sub*(mult-1)+(mult-1)*multRest;out.total+=extra;
-      out.lines.push({text:`↳ ulangi ${mult} ronde`,sec:extra,how:`(${mult-1}× ${fmtD(sub)})${multRest?` + ${mult-1}× istirahat ${fmtClock(multRest)}`:""}`,round:true})}
-    mult=1;multRest=0;multLines=[];inBlock=false};
+  cfg=cfg||EST_DEFAULT;const kind=s.kind;const rows=[];
+  let startSec=null;
+  const root={sec:0,meters:0};
+  const stack=[];
+  const top=()=>stack.length?stack[stack.length-1]:root;
+  function closeFrame(){
+    if(!stack.length)return;
+    const f=stack.pop();
+    const extraSec=f.sec*(f.n-1)+(f.n-1)*f.rest;
+    const extraM=f.meters*(f.n-1);
+    const t=top();t.sec+=f.sec+extraSec;t.meters+=f.meters+extraM;
+    rows.push({role:"close",depth:stack.length,n:f.n,sec:f.sec,meters:f.meters,extraSec,
+      text:`${f.n} ronde`,
+      how:`${f.n}× ${fmtD(f.sec)}`+(f.meters?` · ${f.n}× ${f.meters} m`:"")+(f.rest?` + ${f.n-1}× istirahat ${fmtClock(f.rest)}`:"")})}
   for(const raw of String(s.content||"").split(/\n/)){
-    const line=raw.trim();if(!line){flush();continue}
-    let m;
-    if(kind!=="swim"&&(m=line.match(/^(\d+)\s*(?:ronde|rounds?|sirkuit|circuit|putaran|set\s*:|[x×]\s*:?$|[x×]\s*(?:sirkuit|ronde))/i))){flush();mult=+m[1];multRest=restOf(line)||0;inBlock=true;out.lines.push({text:line,sec:0,how:"penanda ronde",round:true});continue}
+    const indent=/^(\s+)/.test(raw)?Math.min(2,Math.round((raw.match(/^\s+/)[0].replace(/\t/g,"    ").length)/2)):0;
+    const line=raw.trim();
+    if(!line){while(stack.length)closeFrame();rows.push({role:"blank",depth:0,text:""});continue}
+    if(/^\}+$/.test(line)){closeFrame();continue}
+    const st=startOf(line);
+    if(st!=null&&startSec==null){startSec=st;rows.push({role:"start",depth:0,text:line,at:st});continue}
+    const op=openOf(line);
+    if(op){
+      stack.push({n:Math.max(1,op.n),rest:restOf(op.rest)||0,sec:0,meters:0});
+      rows.push({role:"open",depth:stack.length-1,n:op.n,text:line,
+        how:op.n+" ronde"+(restOf(op.rest)?`, istirahat ${fmtClock(restOf(op.rest))} antar ronde`:"")});
+      continue}
+    const tg=tagsOf(line);
+    const body=tg.text;
+    const hasSpec=SPEC_RE.test(body);
+    // Keterangan anak: ditandai [-], atau diawali kata kunci tanpa spesifikasi N x M
+    if(tg.skip||(NOTE_KW.test(body)&&!hasSpec)){
+      rows.push({role:"note",depth:stack.length+(indent?1:0),text:body});continue}
+    let r=null;
     if(kind==="swim"){
-      const segs=line.split(/\s\+\s|;/);let any=false;
-      for(const sg of segs){const r=estSwimSeg(sg,cfg);if(r){any=true;out.total+=r.sec;out.meters+=r.meters;out.lines.push({text:segs.length>1?sg.trim():line,sec:r.sec,how:r.how})}}
-      if(!any)out.lines.push({text:line,sec:0,how:null});
+      const segs=body.split(/\s\+\s|;/);let sec=0,meters=0,hows=[],ivs=null,reps=0,dist=null;
+      for(const sg of segs){const q=estSwimSeg(sg,cfg,tg.force);
+        if(q){sec+=q.sec;meters+=q.meters;hows.push(q.how);if(ivs==null)ivs=q.iv;if(!dist){dist=q.dist;reps=q.reps}}}
+      if(hows.length)r={sec,meters,how:hows.join(" + "),iv:ivs,reps,dist};
     }else{
-      const r=estDryLine(line,kind,cfg);
-      if(r){out.total+=r.sec;const L={text:line,sec:r.sec,how:r.how,cat:r.cat};out.lines.push(L);if(inBlock)multLines.push(L)}else out.lines.push({text:line,sec:0,how:null})}
-  }
-  flush();return out}
+      const q=estDryLine(body,kind,cfg);
+      if(q)r={sec:q.sec,meters:tg.force||0,how:q.how,cat:q.cat,iv:null}}
+    if(r){const t=top();t.sec+=r.sec;t.meters+=r.meters;
+      rows.push({role:"set",depth:stack.length+(indent&&stack.length?0:indent),text:body,
+        sec:r.sec,meters:r.meters,how:r.how,iv:r.iv,reps:r.reps,dist:r.dist,cat:r.cat})}
+    else rows.push({role:"text",depth:stack.length+indent,text:body})}
+  while(stack.length)closeFrame();
+  // Jam berjalan: waktu mulai tiap baris, dihitung dari awal sesi
+  let cur=0;
+  for(const r of rows){
+    if(r.role==="start")continue;
+    r.at=cur;
+    if(r.role==="set")cur+=r.sec||0;
+    else if(r.role==="close")cur+=r.extraSec||0}
+  const out={total:root.sec,meters:root.meters,rows,startSec,endAt:cur,
+    lines:rows.filter(r=>r.role!=="blank").map(r=>({text:r.role==="close"?"↳ ulangi "+r.n+" ronde":r.text,
+      sec:r.role==="set"?r.sec:(r.role==="close"?r.extraSec:0),
+      how:r.how||null,round:r.role==="open"||r.role==="close"}))};
+  return out}
 
 const LS={get(k,d){try{const v=localStorage.getItem("drc:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("drc:"+k,JSON.stringify(v))}catch(e){}}};
 
@@ -576,14 +697,42 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 // Teks program ditampilkan sebagai HTML yang sudah di-escape; tautan http(s)
 // diubah jadi link yang bisa diklik dan terbuka di tab baru.
 const YT=/(?:youtube\.com|youtu\.be)/i;
-function linkify(text){
-  return esc(String(text||"")).replace(/(https?:\/\/[^\s<>"']+)/g,u=>{
-    let tail="";const m=u.match(/[).,;:!?]+$/);if(m){tail=m[0];u=u.slice(0,-tail.length)}
-    if(!u)return tail;
-    const yt=YT.test(u);
-    let label=u.replace(/^https?:\/\//,"");
-    if(label.length>46)label=label.slice(0,44)+"…";
-    return `<a class="lnk${yt?" yt":""}" href="${u}" target="_blank" rel="noopener noreferrer">${yt?"&#9654; ":""}${label}</a>`+tail})}
+function linkOne(u){
+  let tail="";const m=u.match(/[).,;:!?]+$/);if(m){tail=m[0];u=u.slice(0,-tail.length)}
+  if(!u)return tail;
+  const yt=YT.test(u);
+  let label=u.replace(/^https?:\/\//,"");
+  if(label.length>46)label=label.slice(0,44)+"…";
+  return `<a class="lnk${yt?" yt":""}" href="${u}" target="_blank" rel="noopener noreferrer">${yt?"&#9654; ":""}${label}</a>`+tail}
+function linkify(text){return String(text||"").split(/(https?:\/\/[^\s<>"']+)/g)
+  .map((x,i)=>i%2?linkOne(x):esc(x)).join("")}
+// Satu baris program: tautan diklik, label zona disorot, spesifikasi N×M ditebalkan
+function richLine(text,bold){
+  return String(text||"").split(/(https?:\/\/[^\s<>"']+)/g).map((x,i)=>{
+    if(i%2)return linkOne(x);
+    let s=esc(x).replace(ZONE_RE,z=>`<span class="zone">${z}</span>`);
+    if(bold&&i===0)s=s.replace(/^(\d+\s*[x×]\s*\d{2,4})/,'<b class="spec">$1</b>');
+    return s}).join("")}
+// Pisahkan interval dari teks set supaya bisa ditampilkan sebagai label tersendiri
+function splitIv(t){const m=String(t).match(/(?:@\s*|interval\s+on\s+|interval\s+|int\.?\s*|\bon\s+)(\d{1,2}\s*:\s*\d{2})/i);
+  if(!m)return{text:t,iv:""};
+  return{text:(t.slice(0,m.index)+" "+t.slice(m.index+m[0].length)).replace(/\s{2,}/g," ").trim(),iv:m[1].replace(/\s/g,"")}}
+const fmtHM=s=>{s=Math.round(s);const h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;return h+":"+String(m).padStart(2,"0")};
+// Program ditampilkan berjenjang: pembungkus ronde, baris set, keterangan anak
+function progHtml(s,o){o=o||{};const e=estimate(s);const base=e.startSec;
+  const clock=t=>base!=null?fmtHM(base+t):fmtClock(t);
+  let out="";
+  for(const r of e.rows){
+    if(r.role==="blank"||r.role==="start")continue;
+    const at=o.clock?`<span class="pat">${clock(r.at||0)}</span>`:"";
+    if(r.role==="open"){out+=`<div class="rnd"><div class="rndh"><span class="rndb">${r.n} ronde</span><span class="rndl"></span></div><div class="rndc">`;continue}
+    if(r.role==="close"){out+=`</div><div class="rndf">${r.n}×${r.meters?" · "+r.meters.toLocaleString("id-ID")+" m":""} · ${fmtD(r.sec)} per ronde</div></div>`;continue}
+    if(r.role==="note"){out+=`<div class="pnote">${richLine(r.text)}</div>`;continue}
+    if(r.role==="set"){const q=splitIv(r.text);
+      out+=`<div class="pset">${at}<span class="pstx">${richLine(q.text,true)}</span>${q.iv?`<span class="piv">${q.iv}</span>`:""}</div>`;continue}
+    out+=`<div class="ptext">${richLine(r.text)}</div>`}
+  if(e.startSec!=null)out=`<div class="pstart">Mulai ${fmtHM(e.startSec)} · selesai ${fmtHM(e.startSec+e.endAt)}</div>`+out;
+  return out}
 const ts=v=>v?Date.parse(v):0;
 // Daftar video: satu per baris, boleh "Nama — https://..." atau URL saja.
 function videoList(txt){return String(txt||"").split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
@@ -597,7 +746,7 @@ function videoHtml(txt){const v=videoList(txt);if(!v.length)return"";
     : `<li>${esc(x.label)}</li>`).join("")}</ul>`}
 // Tiga bagian program: isi latihan, keterangan/target, video gerakan
 function progBlocks(s,o){o=o||{};
-  const p=s.content?`<div class="pblk"><div class="lbl">Program latihan</div><div class="prog">${linkify(s.content)}</div></div>`:"";
+  const p=s.content?`<div class="pblk"><div class="lbl">Program latihan</div><div class="prog2">${progHtml(s,o)}</div></div>`:"";
   const n=s.notes?`<div class="pblk"><div class="lbl">Keterangan &amp; target</div><div class="prog note-blk">${linkify(s.notes)}</div></div>`:"";
   const v=s.video?`<div class="pblk"><div class="lbl">Video gerakan</div>${videoHtml(s.video)}</div>`:"";
   return (p+n+v)||(o.empty||"")}
@@ -646,10 +795,20 @@ const byLine=s=>{const n=coachName(s.by);return n?`Ditulis oleh ${n}`:""};
 const estOf=s=>estimate(s,S.est);
 const estMin=s=>Math.round(estOf(s).total/60);
 function estBox(e,planned){
-  if(!e.lines.length)return"";
+  if(!e.rows.length)return"";
   const diff=planned&&e.total?Math.round(e.total/60)-planned:null;
-  const rows=e.lines.map(l=>`<tr class="${l.round?"round":l.how?"":"miss"}"><td>${esc(l.text)}</td><td class="how">${l.how?esc(l.how):"tidak terhitung"}</td><td class="num">${l.sec?fmtD(l.sec):"–"}</td></tr>`).join("");
-  return `<div class="estbox"><div class="esthead"><span class="lbl">Estimasi durasi</span><span class="big num">${e.total?fmtD(e.total):"–"}</span>${e.meters?`<span class="sub num">${e.meters.toLocaleString("id-ID")} m terhitung</span>`:""}${diff!=null&&coach()?`<span class="diff ${Math.abs(diff)>planned*.15?"warn":"ok"}">${diff===0?"sama dengan rencana":(diff>0?"+":"")+diff+" mnt vs rencana "+planned+"′"}</span>`:""}</div><div class="tblwrap"><table><tbody>${rows}</tbody></table></div></div>`}
+  const base=e.startSec;const clock=t=>base!=null?fmtHM(base+t):fmtClock(t);
+  let rows="",anyNote=false;
+  for(const r of e.rows){
+    if(r.role==="blank"||r.role==="start")continue;
+    const at=`<td class="at num">${clock(r.at||0)}</td>`;
+    if(r.role==="open"){rows+=`<tr class="round"><td class="at"></td><td colspan="3"><span class="rndb">${r.n} ronde</span></td></tr>`;continue}
+    if(r.role==="close"){rows+=`<tr class="round"><td class="at"></td><td colspan="2" class="how">${r.n}× ${fmtD(r.sec)} per ronde</td><td class="num">${fmtD(r.sec*r.n+r.extraSec-r.sec*(r.n-1))}</td></tr>`;continue}
+    if(r.role==="note"){anyNote=true;rows+=`<tr class="note"><td class="at"></td><td class="nt" colspan="2">${esc(r.text)}</td><td class="num nt">–</td></tr>`;continue}
+    if(r.role==="set"){const q=splitIv(r.text);
+      rows+=`<tr>${at}<td>${esc(q.text)}</td><td class="num iv">${q.iv||"–"}</td><td class="num">${r.meters?r.meters.toLocaleString("id-ID")+" m":fmtD(r.sec)}</td></tr>`;continue}
+    rows+=`<tr class="miss"><td class="at"></td><td colspan="3">${esc(r.text)}</td></tr>`}
+  return `<div class="estbox"><div class="esthead"><span class="lbl">Yang dibaca tracker</span><span class="big num">${e.total?fmtD(e.total):"–"}</span>${e.meters?`<span class="sub num">${e.meters.toLocaleString("id-ID")} m</span>`:""}${diff!=null&&coach()?`<span class="diff ${Math.abs(diff)>planned*.15?"warn":"ok"}">${diff===0?"sama dengan rencana":(diff>0?"+":"")+diff+" mnt vs rencana "+planned+"′"}</span>`:""}</div><div class="tblwrap"><table><tbody>${rows}</tbody></table></div>${anyNote||base!=null?`<div class="estfoot">${anyNote?"Baris menjorok dibaca sebagai keterangan — tidak ikut dihitung.":""}${anyNote&&base!=null?" · ":""}${base!=null?"Selesai "+fmtHM(base+e.endAt):""}</div>`:""}</div>`}
 
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2800)}
 function note(html,err){$("#globalNote").innerHTML=html?`<div class="notice${err?" err":""}">${html}</div>`:""}
@@ -855,19 +1014,22 @@ function openEditor(s,date){
   <datalist id="zoneList"></datalist>
   <label class="f">Judul<input type="text" id="eTitle" value="${esc(s.title||"")}" maxlength="80" placeholder="mis. Aerobic + kick, Lower body strength"></label>
   <label class="f">Program latihan (set, repetisi, interval)<textarea id="eContent" placeholder="WU 800 mix&#10;Main 8×100 Free @1:40 EN-2&#10;CD 300">${esc(s.content||"")}</textarea></label>
-  <details class="help"><summary>Cara menulis agar estimasi terhitung</summary><ul>
-    <li><b>Renang:</b> <code>8×100 @1:40</code>, <code>3×(4×200 @3:00) r:1:00</code>, <code>WU 800</code> atau <code>4×25 max</code> tanpa interval dihitung dari pace dasar. Kata <code>kick</code>, <code>drill</code>, <code>pull</code>, <code>max/dive</code> mengubah pace.</li>
-    <li><b>Interval kerja/istirahat:</b> <code>Tabata 8×20/10</code>, <code>4×(30s on/30s off)</code>, EMOM <code>10×5 burpee @1:00</code>.</li>
-    <li><b>Set × repetisi:</b> <code>Back Squat 4×6</code>, <code>Lunge 3×8/kaki</code>, <code>Pull-up 4×max</code>, <code>Cat-cow 10×</code>.</li>
-    <li><b>Durasi:</b> <code>Plank 3×45 dtk</code>, <code>Stretch 2×30 dtk/sisi</code>. Tulis <code>rest 90</code> atau <code>r:1:30</code> untuk mengganti istirahat bawaan.</li>
-    <li><b>Sirkuit:</b> baris <code>3 ronde rest 1:00</code>, lalu gerakan di baris berikutnya, akhiri dengan baris kosong.</li></ul></details>
+  <details class="help"><summary>Cara menulis agar terbaca benar</summary><ul>
+    <li><b>Baris set:</b> awali dengan <code>N x M</code> — <code>4 x 100 IM Combination</code>, <code>8×50 Free</code>. Yang ditulis sesudahnya bebas; hanya <code>N x M</code> yang jadi jarak.</li>
+    <li><b>Interval:</b> <code>@2:15</code>, <code>interval on 2:15</code>, atau <code>on 2:15</code> — ketiganya sama.</li>
+    <li><b>Ronde:</b> buka dengan <code>3x {</code> atau <code>3 rounds of</code> atau <code>3 ronde</code>, tutup dengan <code>}</code> atau baris kosong. Isi di dalamnya dikali tiga.</li>
+    <li><b>Keterangan anak:</b> awali dengan <code>Reps 1 -</code>, <code>Set 2 -</code>, <code>Target:</code>, atau <code>Catatan:</code>. Baris ini tampil menjorok dan <b>tidak pernah</b> ikut dihitung, berapa pun angka di dalamnya.</li>
+    <li><b>Kalau salah terbaca:</b> tulis <code>[200m]</code> di ujung baris untuk mengunci jaraknya, atau <code>[-]</code> untuk mengeluarkan baris itu dari hitungan.</li>
+    <li><b>Jam mulai:</b> tulis <code>start 17:00</code> di baris paling atas, maka kolom jam berubah dari waktu berjalan jadi jam sungguhan.</li>
+    <li><b>Tanpa <code>N x M</code>:</b> baris yang diawali <code>WU</code>, <code>CD</code>, <code>Pre</code>, <code>Main</code>, <code>Pull</code>, <code>Kick</code>, <code>Drill</code>, atau langsung angka tetap dihitung — <code>WU 600</code>, <code>CD 300</code>.</li>
+    <li><b>Gym / dryland:</b> <code>Back Squat 4×6</code>, <code>Tabata 8×20/10</code>, <code>Plank 3×45 dtk</code>, <code>Lunge 3×8/kaki</code>. Tulis <code>rest 90</code> atau <code>r:1:30</code> untuk mengganti istirahat bawaan.</li></ul></details>
   <label class="f">Keterangan / target program<textarea id="eNotes" style="min-height:80px" placeholder="mis. Jaga stroke rate 32–34. Target 100 ke-6 sampai ke-8 di bawah 1:10.&#10;Kalau bahu terasa nyeri, ganti pull dengan kick.">${esc(s.notes||"")}</textarea></label>
   <label class="f">Video gerakan (satu tautan per baris, boleh diberi nama)<textarea id="eVideo" style="min-height:64px" placeholder="Teknik catch — https://youtu.be/xxxx&#10;Contoh squat — https://youtu.be/yyyy">${esc(s.video||"")}</textarea></label>
   <div id="eRestore"></div>
   <div class="bar"><span class="grow" id="eDraft" style="font-size:12px;color:var(--ink2)"></span></div>
   <div id="ePeriodWarn"></div>
   <div id="eEst"></div>
-  <div class="bar"><span class="grow"></span><button type="button" class="btn sm" id="eUseEst">Pakai estimasi sebagai durasi</button></div>
+  <div class="bar"><span class="grow"></span><button type="button" class="btn sm" id="eUseVol" hidden>Pakai hasil hitung sebagai volume</button><button type="button" class="btn sm" id="eUseEst">Pakai estimasi sebagai durasi</button></div>
   <div><div class="lbl" id="eMetLbl"></div><div id="eMets" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div><button type="button" class="btn sm" id="eAddMet" style="margin-top:6px">+ Baris</button></div>
   <div><div class="lbl">Untuk atlet (kosong = semua)</div><div class="chk" style="margin-top:6px">${S.athletes.map(a=>`<label><input type="checkbox" class="eAth" value="${a.id}"${(s.athleteIds||[]).includes(a.id)?" checked":""}>${esc(a.name)}</label>`).join("")||`<span class="empty">Tambahkan atlet di tab Atlet.</span>`}</div></div>
   ${isNew?`<div><div class="lbl">Ulangi di hari lain minggu ini (untuk mobility rutin dll.)</div><div class="chk" style="margin-top:6px">${DAYN.map((n,i)=>`<label><input type="checkbox" class="eRep" value="${i}"${i===dayIdx(s.date)?" checked disabled":""}>${n}</label>`).join("")}</div></div>`:""}
@@ -902,11 +1064,13 @@ function openEditor(s,date){
     $("#ePeriodWarn").innerHTML=bad.length?`<div class="notice err">Tanggal ${fmtShort(d)} di luar periode program ${bad.join(" dan ")}. Pindahkan tanggalnya, atau ubah periode atlet di tab Atlet.</div>`:"";
     $("#eSave").disabled=bad.length>0;return !bad.length};
   const curEst=()=>estimate({kind:$("#eKind").value,content:$("#eContent").value},S.est);
-  const liveEst=()=>{$("#eEst").innerHTML=estBox(curEst(),+$("#eDur").value||0)};
+  const liveEst=()=>{const e=curEst();$("#eEst").innerHTML=estBox(e,+$("#eDur").value||0);
+    const vb=$("#eUseVol");if(vb)vb.hidden=!(e.meters&&$("#eKind").value==="swim")};
   syncPh();$("#eKind").onchange=()=>{syncPh();liveEst()};
   $("#eContent").oninput=liveEst;$("#eDur").oninput=liveEst;liveEst();
   $("#eDate").onchange=chkPeriod;document.querySelectorAll(".eAth").forEach(c=>c.onchange=chkPeriod);chkPeriod();
   $("#eUseEst").onclick=()=>{const e=curEst();if(e.total){$("#eDur").value=Math.round(e.total/60);liveEst();toast("Durasi diisi "+Math.round(e.total/60)+" menit")}else toast("Belum ada baris yang bisa dihitung")};
+  $("#eUseVol").onclick=()=>{const e=curEst();if(e.meters){$("#eVol").value=e.meters;liveEst();toast("Volume diisi "+e.meters.toLocaleString("id-ID")+" m")}else toast("Belum ada jarak yang terbaca")};
   $("#eAddMet").onclick=()=>metRow();$("#eCancel").onclick=()=>{endEditor();dlgClose()};
   $("#eSave").onclick=async()=>{
     const kind=$("#eKind").value,d=$("#eDate").value;if(!d){toast("Isi tanggal");return}
@@ -1139,12 +1303,16 @@ async function downloadWord(){
           const meta=[KINDS[x.kind],x.slot,x.focus,x.kind==="swim"&&x.volume?(+x.volume).toLocaleString("id-ID")+" m":"",e.total?"≈"+fmtD(e.total):(x.duration?x.duration+" menit":"")].filter(Boolean).join(" · ");
           kids.push(P(x.title||KINDS[x.kind],{bold:true,size:22,after:20}));
           kids.push(P(meta,{color:GREY,size:19,after:60}));
-          String(x.content||"").split(/\n/).filter(l=>l.trim()).forEach(l=>{
-            const parts=l.trim().split(/(https?:\/\/[^\s<>"']+)/g).filter(t=>t!=="");
+          estOf(x).rows.forEach(r=>{
+            if(r.role==="blank"||r.role==="start")return;
+            if(r.role==="open")return kids.push(P(r.n+" RONDE",{bold:true,size:18,color:GREY,before:60,after:20,indent:{left:340}}));
+            if(r.role==="close")return kids.push(P(`\u21b3 ${r.n}\u00d7`+(r.meters?` \u00b7 ${r.meters} m`:"")+` \u00b7 ${fmtD(r.sec)} per ronde`,{italics:true,size:18,color:GREY,after:40,indent:{left:500}}));
+            const note=r.role==="note";
+            const parts=String(r.text).split(/(https?:\/\/[^\s<>"']+)/g).filter(t=>t!=="");
             const runs=parts.map(t=>/^https?:\/\//.test(t)
-              ? new D.ExternalHyperlink({link:t,children:[new TextRun({text:t,font:"Consolas",size:20,color:"1E5BD8",underline:{}})]})
-              : new TextRun({text:t,font:"Consolas",size:20,color:INK}));
-            kids.push(new Paragraph({children:runs,spacing:{after:20},indent:{left:340}}))});
+              ? new D.ExternalHyperlink({link:t,children:[new TextRun({text:t,font:"Consolas",size:19,color:"1E5BD8",underline:{}})]})
+              : new TextRun({text:t,font:"Consolas",size:note?19:20,color:note?GREY:INK}));
+            kids.push(new Paragraph({children:runs,spacing:{after:20},indent:{left:340+(note?220:0)+(r.depth?160:0)}}))});
           if(x.notes){
             kids.push(P("Keterangan & target:",{italics:true,color:GREY,size:19,before:60,after:20}));
             String(x.notes).split(/\n/).filter(l=>l.trim()).forEach(l=>kids.push(P(l.trim(),{size:20,after:20})));
@@ -1195,11 +1363,12 @@ function printProgram(){
     <label><input type="checkbox" id="prVideo" checked> Sertakan tautan video</label>
     <label><input type="checkbox" id="prMet" checked> Sertakan daftar yang dilaporkan</label>
     <label><input type="checkbox" id="prEst"> Sertakan estimasi durasi per sesi</label>
+    <label><input type="checkbox" id="prClock" checked> Sertakan jam berjalan di tiap set</label>
   </div>
   <div class="acts"><button class="btn" id="prC">Batal</button><button class="btn pri" id="prGo">Buka jendela cetak</button></div>`);
   $("#prC").onclick=dlgClose;
   $("#prGo").onclick=()=>{
-    const opt={notes:$("#prNotes").checked,video:$("#prVideo").checked,met:$("#prMet").checked,est:$("#prEst").checked,
+    const opt={notes:$("#prNotes").checked,video:$("#prVideo").checked,met:$("#prMet").checked,est:$("#prEst").checked,clock:$("#prClock").checked,
       from:$("#prScope").value==="week"?S.week:0,to:$("#prScope").value==="week"?S.week:fr.weeks-1};
     dlgClose();buildPrint(fr,a,opt);
     requestAnimationFrame(()=>{window.print()})};
@@ -1236,7 +1405,7 @@ function buildPrint(fr,a,o){
           names||(filt?"":"semua atlet")].filter(Boolean).join(" · ");
         out+=`<div class="psess"><div class="pst">${esc(x.title||KINDS[x.kind])}</div>
           <div class="pmeta">${esc(meta)}</div>`;
-        if(x.content)out+=`<div class="pbox">${esc(x.content)}</div>`;
+        if(x.content)out+=`<div class="pbox">${progHtml(x,{clock:o.clock})}</div>`;
         if(o.notes&&x.notes)out+=`<div class="pnote"><b>Keterangan &amp; target.</b> ${esc(x.notes)}</div>`;
         if(o.video){const v=videoList(x.video);
           if(v.length)out+=`<div class="pvid"><b>Video:</b> ${v.map(y=>esc((y.label?y.label+" — ":"")+y.url)).join(" · ")}</div>`}
